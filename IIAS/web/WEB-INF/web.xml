@@ -47,6 +47,10 @@
         <servlet-name>EditProfileServlet</servlet-name>
         <servlet-class>controller.EditProfileServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>SupervisorReportServlet</servlet-name>
+        <servlet-class>controller.SupervisorReportServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>AttendanceServlet</servlet-name>
         <url-pattern>/AttendanceServlet</url-pattern>
@@ -90,6 +94,10 @@
     <servlet-mapping>
         <servlet-name>EditProfileServlet</servlet-name>
         <url-pattern>/EditProfileServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>SupervisorReportServlet</servlet-name>
+        <url-pattern>/SupervisorReportServlet</url-pattern>
     </servlet-mapping>
     <session-config>
         <session-timeout>

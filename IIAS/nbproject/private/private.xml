@@ -3,10 +3,9 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/Win10/Desktop/WebDev/iWhizz-Intern-Attendance-System-localedit/IIAS/src/java/controller/AttendanceServlet.java</file>
-            <file>file:/C:/Users/Win10/Desktop/WebDev/iWhizz-Intern-Attendance-System-localedit/IIAS/src/java/controller/UserServlet.java</file>
-            <file>file:/C:/Users/Win10/Desktop/WebDev/iWhizz-Intern-Attendance-System-localedit/IIAS/src/java/dao/UserDAO.java</file>
-            <file>file:/C:/Users/Win10/Desktop/WebDev/iWhizz-Intern-Attendance-System-localedit/IIAS/web/attendance.jsp</file>
+            <file>file:/C:/Users/kuqil/Desktop/SE/iWhizz-Intern-Attendance-System-localedit/IIAS/src/java/controller/LoginServlet.java</file>
+            <file>file:/C:/Users/kuqil/Desktop/SE/iWhizz-Intern-Attendance-System-localedit/IIAS/src/java/dao/UserDAO.java</file>
+            <file>file:/C:/Users/kuqil/Desktop/SE/iWhizz-Intern-Attendance-System-localedit/IIAS/src/java/util/DatabaseConnection.java</file>
         </group>
     </open-files>
 </project-private>
