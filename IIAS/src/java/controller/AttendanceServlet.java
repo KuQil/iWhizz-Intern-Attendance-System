@@ -50,8 +50,12 @@ public class AttendanceServlet extends HttpServlet {
     //5.4131091113581755, 103.0854658632978 oma
     //5.410929577902006, 103.08854473100098 ibh12
     //5.738359662486741, 102.50908217108032 hjt
-    private static final double OFFICE_LAT = 5.734034836476247;
-    private static final double OFFICE_LON = 102.49390592638133;
+    // Approved office locations {latitude, longitude}.
+    // An intern can clock in/out from ANY of these.
+    private static final double[][] OFFICE_LOCATIONS = {
+        {5.734034836476247, 102.49390592638133}, // Office 1 (ijt)
+        {5.335299888900009, 103.13952127236236} // Office 2
+    };
     private static final int ALLOWED_RADIUS = 20;
     private static final String UPLOAD_DIR = "C:/Users/Win10/Desktop/WebDev/IIAS/uploads/selfies";
 
@@ -127,8 +131,14 @@ public class AttendanceServlet extends HttpServlet {
     }
 
     private boolean isOutsideGeofence(double lat, double lon) {
-        double distance = HaversineUtil.calculateDistance(lat, lon, OFFICE_LAT, OFFICE_LON);
-        return distance > ALLOWED_RADIUS;
+        // Inside the geofence if within the allowed radius of ANY office
+        for (double[] office : OFFICE_LOCATIONS) {
+            double distance = HaversineUtil.calculateDistance(lat, lon, office[0], office[1]);
+            if (distance <= ALLOWED_RADIUS) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private String saveSelfie(String base64Image) throws IOException {
