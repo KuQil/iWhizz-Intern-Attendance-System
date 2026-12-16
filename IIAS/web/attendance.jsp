@@ -81,7 +81,13 @@
                     <p><strong>Location Check:</strong> <span id="locationStatus">Waiting...</span></p>
                 </div>
 
-                <% if (clockOutPrevSession == null && 
+                <% if (attendance == null) { %>
+                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #6c757d;">
+                    There is no attendance record for today, so clock-in is not available.
+                    If today is a working day, please contact your supervisor.
+                </div>
+
+                <% } else if (clockOutPrevSession == null && 
                         attendance.getClockIn() == null && (
                         "Out Station".equals(attendance.getAttendanceStatus()) ||
                         "Absent".equals(attendance.getAttendanceStatus()))) { %>
@@ -92,7 +98,7 @@
                     <input type="hidden" id="longitude" name="longitude">
 
                     <div class="camera-container" style="position: relative; overflow: hidden;">
-                        <video id="video" autoplay playsinline style="width: 100%; border-radius: 8px; background: #000;"></video>
+                        <video id="video" autoplay playsinline muted style="width: 100%; border-radius: 8px; background: #000;"></video>
                         <canvas id="canvas" style="display:none;"></canvas>
                         <img id="preview" style="display:none; width: 100%; border-radius: 8px;">
                         <input type="hidden" id="selfie" name="selfie">
@@ -128,7 +134,7 @@
                     <input type="hidden" id="attID" name="attID" value="<%=attendance.getAttendanceId()%>">
 
                     <div class="camera-container" style="position: relative; overflow: hidden;">
-                        <video id="video" autoplay playsinline style="width: 100%; border-radius: 8px; background: #000;"></video>
+                        <video id="video" autoplay playsinline muted style="width: 100%; border-radius: 8px; background: #000;"></video>
                         <canvas id="canvas" style="display:none;"></canvas>
                         <img id="preview" style="display:none; width: 100%; border-radius: 8px;">
                         <input type="hidden" id="selfie" name="selfie">
@@ -155,6 +161,8 @@
                     <button type="button" id="clockOutBtn" onclick="clockOut()" class="clock-btn">Clock-Out</button>
                 </form>
 
+                <% } else if (attendance.getClockIn() == null) { %>
+                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #6c757d;">No clock-in needed today (you are on approved leave).</div>
                 <% } else { %>
                 <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #2e7d32;">Attendance Completed</div>
                 <% }%>
@@ -203,28 +211,45 @@
 
                 if (video) {
                     video.style.display = "block";
-                    navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}})
+                    navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}, audio: false})
                             .then(function (stream) {
                                 localStream = stream;
                                 video.srcObject = stream;
-                                initFaceTracking();
-                            })
-                            .catch(function () {
-                                alert("Unable to access camera.");
+                                video.muted = true;
+                                video.setAttribute("playsinline", "");
+                                var p = video.play();
+                                if (p && p.catch) p.catch(function () {});
+
+                                // a face-detection failure must not be reported as a camera failure
+                                try {
+                                    initFaceTracking();
+                                } catch (e) {
+                                    console.error("Face tracking failed:", e);
+                                    if (faceStatus) {
+                                        faceStatus.innerText = "Face detection unavailable. You can still take your selfie.";
+                                        faceStatus.style.color = "#856404";
+                                    }
+                                    captureBtn.disabled = false;
+                                    captureBtn.style.opacity = "1";
+                                    captureBtn.style.cursor = "pointer";
+                                }
+                            }, function (err) {
+                                // only a real getUserMedia failure gets here
+                                alert("Unable to access camera (" + (err && err.name) + "). Please allow camera access in Safari settings and open this page in Safari.");
                             });
                 }
             }
 
             // Initialize tracking.js face detector
             function initFaceTracking() {
-                if (!tracking) return;
+                if (typeof tracking === "undefined") throw new Error("tracking.js not loaded");
                 
                 let tracker = new tracking.ObjectTracker('face');
                 tracker.setInitialScale(4);
                 tracker.setStepSize(2);
                 tracker.setEdgesDensity(0.1);
 
-                trackerTask = tracking.track('#video', tracker, { camera: true });
+                trackerTask = tracking.track('#video', tracker);
 
                 tracker.on('track', function(event) {
                     if (event.data.length > 0) {
