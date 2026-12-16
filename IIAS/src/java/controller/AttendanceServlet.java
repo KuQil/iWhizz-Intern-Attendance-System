@@ -22,6 +22,8 @@ import util.HaversineUtil;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import dao.UserDAO;
 import java.util.Map;
 
 import javax.servlet.ServletException;
@@ -50,8 +52,12 @@ public class AttendanceServlet extends HttpServlet {
     //5.4131091113581755, 103.0854658632978 oma
     //5.410929577902006, 103.08854473100098 ibh12
     //5.738359662486741, 102.50908217108032 hjt
-    private static final double OFFICE_LAT = 5.734034836476247;
-    private static final double OFFICE_LON = 102.49390592638133;
+    // Approved office locations {latitude, longitude}.
+    // An intern can clock in/out from ANY of these.
+    private static final double[][] OFFICE_LOCATIONS = {
+        {5.734034836476247, 102.49390592638133}, // Office 1 (ijt)
+        {5.335299888900009, 103.13952127236236} // Office 2
+    };
     private static final int ALLOWED_RADIUS = 20;
     private static final String UPLOAD_DIR = "C:/Users/Win10/Desktop/WebDev/IIAS/uploads/selfies";
 
@@ -80,17 +86,20 @@ public class AttendanceServlet extends HttpServlet {
     private void handleClockIn(HttpServletRequest request, HttpServletResponse response, User user, AttendanceDAO attendanceDAO)
             throws IOException {
 
-        double lat = Double.parseDouble(request.getParameter("latitude"));
-        double lon = Double.parseDouble(request.getParameter("longitude"));
+        double lat = parseCoordinate(request.getParameter("latitude"));
+        double lon = parseCoordinate(request.getParameter("longitude"));
 
         //geofence exemption for onfield, and then check
-        if (!user.isOnField() && isOutsideGeofence(lat, lon)) {
+        if (!refreshOnField(user) && isOutsideGeofence(lat, lon)) {
             response.sendRedirect("attendance.jsp?error=outsideGeofence");
             return;
         }
 
         // Determine Status
-        String attendanceStatus = LocalTime.now().isAfter(LocalTime.parse(ConfigManager.get("clock_in_time"))) ? "late" : "present";
+        // Use Malaysia time. LocalTime.now() uses the server's zone (UTC on most hosts), which
+        // made the "late" check compare the wrong clock.
+        LocalTime nowMalaysia = LocalTime.now(ZoneId.of("Asia/Kuala_Lumpur"));
+        String attendanceStatus = nowMalaysia.isAfter(LocalTime.parse(ConfigManager.get("clock_in_time"))) ? "late" : "present";
         if (user.isOnField()) {
             attendanceStatus = "Out Station";
         }
@@ -108,10 +117,10 @@ public class AttendanceServlet extends HttpServlet {
     private void handleClockOut(HttpServletRequest request, HttpServletResponse response, User user, AttendanceDAO attendanceDAO)
             throws IOException {
 
-        double lat = Double.parseDouble(request.getParameter("latitude"));
-        double lon = Double.parseDouble(request.getParameter("longitude"));
+        double lat = parseCoordinate(request.getParameter("latitude"));
+        double lon = parseCoordinate(request.getParameter("longitude"));
 
-        if (!user.isOnField() && isOutsideGeofence(lat, lon)) {
+        if (!refreshOnField(user) && isOutsideGeofence(lat, lon)) {
             response.sendRedirect("attendance.jsp?error=outsideGeofence");
             return;
         }
@@ -122,13 +131,39 @@ public class AttendanceServlet extends HttpServlet {
 
         int attId = Integer.parseInt(request.getParameter("attID"));
 
-        boolean success = attendanceDAO.clockOut(selfiePathOut, attId);
+        boolean success = attendanceDAO.clockOut(selfiePathOut, attId, user.getUserId());
         response.sendRedirect("attendance.jsp?success=" + (success ? "clockout" : "failed&error=clockoutFailed"));
     }
 
+    // is_onfield is changed in the database (nightly event, and when an Out Station leave is
+    // approved), so re-read it instead of trusting the copy cached in the session at login.
+    private boolean refreshOnField(User user) {
+        User fresh = new UserDAO().getUserById(user.getUserId());
+        if (fresh != null) {
+            user.setOnField(fresh.isOnField());
+        }
+        return user.isOnField();
+    }
+
+    // A missing / blank / garbled coordinate becomes NaN, which counts as "outside the geofence"
+    // instead of crashing the request with a NumberFormatException.
+    private double parseCoordinate(String value) {
+        try {
+            return Double.parseDouble(value);
+        } catch (Exception e) {
+            return Double.NaN;
+        }
+    }
+
     private boolean isOutsideGeofence(double lat, double lon) {
-        double distance = HaversineUtil.calculateDistance(lat, lon, OFFICE_LAT, OFFICE_LON);
-        return distance > ALLOWED_RADIUS;
+        // Inside the geofence if within the allowed radius of ANY office
+        for (double[] office : OFFICE_LOCATIONS) {
+            double distance = HaversineUtil.calculateDistance(lat, lon, office[0], office[1]);
+            if (distance <= ALLOWED_RADIUS) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private String saveSelfie(String base64Image) throws IOException {

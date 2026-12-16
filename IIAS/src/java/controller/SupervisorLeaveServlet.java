@@ -35,13 +35,13 @@ public class SupervisorLeaveServlet extends HttpServlet {
 
         if ("approve".equals(action)) {
             int leaveId = Integer.parseInt(request.getParameter("leaveId"));
-            leaveDAO.approveLeave(leaveId);
-            response.sendRedirect("SupervisorLeaveServlet?success=approved");
+            boolean ok = leaveDAO.approveLeave(leaveId);
+            response.sendRedirect("SupervisorLeaveServlet?" + (ok ? "success=approved" : "error=failed"));
             return;
         } else if ("reject".equals(action)) {
             int leaveId = Integer.parseInt(request.getParameter("leaveId"));
-            leaveDAO.rejectLeave(leaveId);
-            response.sendRedirect("SupervisorLeaveServlet?success=rejected");
+            boolean ok = leaveDAO.rejectLeave(leaveId);
+            response.sendRedirect("SupervisorLeaveServlet?" + (ok ? "success=rejected" : "error=failed"));
             return;
         }
 

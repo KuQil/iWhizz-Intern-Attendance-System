@@ -22,7 +22,8 @@
 
     SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
     SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm");
-    request.setAttribute("activeMenu", "interns");
+    boolean fromArchive = "archived".equals(intern.getAccountStatus());
+    request.setAttribute("activeMenu", fromArchive ? "archived" : "interns");
 %>
 
 <!DOCTYPE html>
@@ -42,7 +43,7 @@
                 
                 <!-- Back Button & Header -->
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-                    <a href="SupervisorInternManagementServlet" class="btn btn-outline">
+                    <a href="SupervisorInternManagementServlet<%= fromArchive ? "?action=archived" : "" %>" class="btn btn-outline">
                         <i class="fa-solid fa-arrow-left"></i> Back
                     </a>
                     <div class="header" style="margin: 0;">
@@ -68,6 +69,16 @@
                     </div>
                 </div>
 
+                <!-- Export (whole internship up to today) -->
+                <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                    <button type="button" class="btn btn-primary"
+                            data-id="<%= intern.getUserId()%>"
+                            data-name="<%= esc(intern.getFullName())%>"
+                            onclick="openExport(this.dataset.id, this.dataset.name, '', '')">
+                        <i class="fa-solid fa-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+
                 <!-- Filter Card -->
                 <div class="filter-card">
                     <div class="filter-group">
@@ -76,8 +87,8 @@
                             <option value="">All Status</option>
                             <option value="present">Present</option>
                             <option value="late">Late</option>
-                            <option value="personal leave">Personal Leave</option>
-                            <option value="medical leave">Medical Leave</option>
+                            <option value="personal">Personal Leave</option>
+                            <option value="medical">Medical Leave</option>
                             <option value="out station">Out Station</option>
                             <option value="absent">Absent</option>
                         </select>
@@ -183,5 +194,6 @@
                 filterTable();
             }
         </script>
+        <%@ include file="includes/exportDialog.jspf" %>
     </body>
 </html>

@@ -56,6 +56,7 @@
                             <th>Absent Days</th>
                             <th>Medical Leave</th>
                             <th>Personal Leave</th>
+                            <th>Export PDF</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -69,10 +70,20 @@
                             <td><span class="status-badge" style="background:#f8d7da; color:#721c24;"><%= row.get("absentDays") %></span></td>
                             <td><span class="status-badge" style="background:#cce5ff; color:#004085;"><%= row.get("medicalLeave") %></span></td>
                             <td><span class="status-badge" style="background:#e2e3e5; color:#383d41;"><%= row.get("personalLeave") %></span></td>
+                            <td style="white-space: nowrap;">
+                                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;"
+                                        data-id="<%= row.get("userId") %>"
+                                        data-name="<%= esc(String.valueOf(row.get("fullName"))) %>"
+                                        data-start="<%= safeDate(startDate) %>"
+                                        data-end="<%= safeDate(endDate) %>"
+                                        onclick="openExport(this.dataset.id, this.dataset.name, this.dataset.start, this.dataset.end)">
+                                    <i class="fa-solid fa-file-pdf"></i> Export
+                                </button>
+                            </td>
                         </tr>
                         <% } } else { %>
                         <tr>
-                            <td colspan="7" style="text-align: center; color: #6c757d; padding: 20px;">No records found for the selected duration.</td>
+                            <td colspan="8" style="text-align: center; color: #6c757d; padding: 20px;">No records found for the selected duration.</td>
                         </tr>
                         <% } %>
                     </tbody>
@@ -80,5 +91,6 @@
             </div>
         </div>
     </div>
+    <%@ include file="includes/exportDialog.jspf" %>
 </body>
-</html>
+</html>

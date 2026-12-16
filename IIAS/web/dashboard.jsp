@@ -51,7 +51,7 @@
 
             <a href="attendance.jsp" class="dashboard-card">
                 <i class="fa-regular fa-clock"></i>
-                <% if (cocheck == null && att.getClockIn() == null) { %>
+                <% if (cocheck == null && (att == null || att.getClockIn() == null)) { %>
                 <h3>Clock-In</h3>
                 <% } else {%>
                 <h3>Clock-Out</h3>

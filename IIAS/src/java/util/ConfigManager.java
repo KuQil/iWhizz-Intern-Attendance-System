@@ -26,7 +26,7 @@ public class ConfigManager {
 
                 file.createNewFile();
                 // Set default values if file is newly created
-                properties.setProperty("clock_in_time", "08:30");
+                properties.setProperty("clock_in_time", "08:35");
                 properties.setProperty("clock_out_time", "17:00");
                 saveProperties();
             } else {
@@ -41,7 +41,19 @@ public class ConfigManager {
 
     // Read a setting
     public static String get(String key) {
-        return properties.getProperty(key);
+        String value = properties.getProperty(key);
+        if (value != null && !value.trim().isEmpty()) {
+            return value.trim();
+        }
+        // Fall back to the built-in defaults so a missing/empty/unwritable config file can never
+        // make LocalTime.parse(null) crash clock-in or login.
+        if ("clock_in_time".equals(key)) {
+            return "08:35";
+        }
+        if ("clock_out_time".equals(key)) {
+            return "17:00";
+        }
+        return value;
     }
 
     // Update a setting and save to file

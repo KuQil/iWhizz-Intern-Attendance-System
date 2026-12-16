@@ -7,10 +7,11 @@
   <div class="sidebar-menu">
     <a href="SupervisorDashboardServlet" class="<%= "dashboard".equals(active) ? "active" : "" %>"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
     <a href="SupervisorInternManagementServlet" class="<%= "interns".equals(active) ? "active" : "" %>"><i class="fa-solid fa-users"></i> Manage Interns</a>
+    <a href="SupervisorInternManagementServlet?action=archived" class="<%= "archived".equals(active) ? "active" : "" %>"><i class="fa-solid fa-box-archive"></i> Archived Interns</a>
     <a href="addUser.jsp" class="<%= "add".equals(active) ? "active" : "" %>"><i class="fa-solid fa-user-plus"></i> Add Intern</a>
     <a href="ViewAllRecordsServlet" class="<%= "records".equals(active) ? "active" : "" %>"><i class="fa-solid fa-folder-open"></i> Attendance Logs</a>
     <a href="SupervisorReportServlet" class="<%= "attendance_summary".equals(active) ? "active" : "" %>"><i class="fa-solid fa-chart-line"></i> Attendance Summary</a>
     <a href="supervisorLeave.jsp" class="<%= "leave".equals(active) ? "active" : "" %>"><i class="fa-solid fa-clipboard-check"></i> Leave Request</a>
     <a href="LogoutServlet" class="logout-btn" style="margin-top:auto;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
   </div>
-</div>
+</div>

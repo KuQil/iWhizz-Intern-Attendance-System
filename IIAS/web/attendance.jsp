@@ -81,7 +81,13 @@
                     <p><strong>Location Check:</strong> <span id="locationStatus">Waiting...</span></p>
                 </div>
 
-                <% if (clockOutPrevSession == null && 
+                <% if (attendance == null) { %>
+                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #6c757d;">
+                    There is no attendance record for today, so clock-in is not available.
+                    If today is a working day, please contact your supervisor.
+                </div>
+
+                <% } else if (clockOutPrevSession == null && 
                         attendance.getClockIn() == null && (
                         "Out Station".equals(attendance.getAttendanceStatus()) ||
                         "Absent".equals(attendance.getAttendanceStatus()))) { %>
@@ -155,6 +161,8 @@
                     <button type="button" id="clockOutBtn" onclick="clockOut()" class="clock-btn">Clock-Out</button>
                 </form>
 
+                <% } else if (attendance.getClockIn() == null) { %>
+                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #6c757d;">No clock-in needed today (you are on approved leave).</div>
                 <% } else { %>
                 <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #2e7d32;">Attendance Completed</div>
                 <% }%>

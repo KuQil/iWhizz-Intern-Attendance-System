@@ -118,7 +118,7 @@
                                 String cssClass = "status-empty";
                                 String shortCode = "-";
 
-                                if ("Present".equalsIgnoreCase(status) || "Outstation".equalsIgnoreCase(status)) {
+                                if ("Present".equalsIgnoreCase(status) || "Out Station".equalsIgnoreCase(status) || "Outstation".equalsIgnoreCase(status)) {
                                     cssClass = "status-present";
                                     shortCode = "P";
                                 } else if ("Late".equalsIgnoreCase(status)) {
@@ -127,10 +127,10 @@
                                 } else if ("Absent".equalsIgnoreCase(status)) {
                                     cssClass = "status-absent";
                                     shortCode = "A";
-                                } else if ("Medical Leave".equalsIgnoreCase(status)) {
+                                } else if ("Medical".equalsIgnoreCase(status) || "Medical Leave".equalsIgnoreCase(status)) {
                                     cssClass = "status-medical";
                                     shortCode = "ML";
-                                } else if ("Personal Leave".equalsIgnoreCase(status)) {
+                                } else if ("Personal".equalsIgnoreCase(status) || "Personal Leave".equalsIgnoreCase(status)) {
                                     cssClass = "status-personal";
                                     shortCode = "PL";
                                 }

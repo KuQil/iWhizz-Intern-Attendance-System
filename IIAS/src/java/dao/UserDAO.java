@@ -65,8 +65,14 @@ public class UserDAO {
             ps.setDate(6, user.getInternshipEnd());
 
             // 1 leave per month
-            int months = (user.getInternshipEnd().getMonth()
-                        - user.getInternshipStart().getMonth()) + 1;
+            // getMonth() only returns 0-11, so an internship that crosses a year boundary
+            // (e.g. Nov -> Feb) gave a negative number. Count real calendar months instead.
+            int months = (int) java.time.temporal.ChronoUnit.MONTHS.between(
+                    user.getInternshipStart().toLocalDate().withDayOfMonth(1),
+                    user.getInternshipEnd().toLocalDate().withDayOfMonth(1)) + 1;
+            if (months < 0) {
+                months = 0;
+            }
 
             ps.setInt(7, months);
 
@@ -82,10 +88,14 @@ public class UserDAO {
                         + "AND a.attendance_date = CURDATE() "
                         + "WHERE a.user_id IS NULL "
                         + "AND u.role = 'intern' "
-                        + "AND u.account_status = 'active';";
+                        + "AND u.account_status = 'active' "
+                        + "AND DAYOFWEEK(CURDATE()) <> 6";
 
             try (PreparedStatement ps2 = connection.prepareStatement(csql)) {
                 ps2.executeUpdate();
+            } catch (Exception seedError) {
+                // the account itself was created; the nightly event will add today's row
+                seedError.printStackTrace();
             }
 
             return result > 0;
@@ -135,6 +145,37 @@ public class UserDAO {
     /**
      * Get all active interns (for supervisor management)
      */
+    // Profile edit done by the intern themselves. Unlike updateUserProfile() it never touches
+    // personal_leave_remaining (the old self-edit overwrote the leave entitlement with 0), and
+    // blank dates keep the existing values.
+    public boolean updateOwnProfile(User user) {
+        boolean updatePassword = (user.getPassword() != null && !user.getPassword().trim().isEmpty());
+        StringBuilder sql = new StringBuilder("UPDATE users SET username = ?, full_name = ?, "
+                + "internship_start = COALESCE(?, internship_start), "
+                + "internship_end = COALESCE(?, internship_end) ");
+        if (updatePassword) {
+            sql.append(", password = ? ");
+        }
+        sql.append("WHERE user_id = ?");
+        try (Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            ps.setString(1, user.getUsername());
+            ps.setString(2, user.getFullName());
+            ps.setDate(3, user.getInternshipStart());
+            ps.setDate(4, user.getInternshipEnd());
+            if (updatePassword) {
+                ps.setString(5, user.getPassword());
+                ps.setInt(6, user.getUserId());
+            } else {
+                ps.setInt(5, user.getUserId());
+            }
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public List<User> getAllActiveInterns() {
         List<User> internsList = new ArrayList<>();
         String sql = "SELECT * FROM users WHERE role = 'intern' AND account_status = 'active' ORDER BY full_name ASC";
@@ -163,6 +204,58 @@ public class UserDAO {
         }
 
         return internsList;
+    }
+
+    /**
+     * Archived (finished) interns, most recently finished first
+     */
+    public List<User> getAllArchivedInterns() {
+        List<User> internsList = new ArrayList<>();
+        String sql = "SELECT * FROM users WHERE role = 'intern' AND account_status = 'archived' "
+                + "ORDER BY internship_end DESC, full_name ASC";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                User intern = new User();
+                intern.setUserId(rs.getInt("user_id"));
+                intern.setUsername(rs.getString("username"));
+                intern.setFullName(rs.getString("full_name"));
+                intern.setRole(rs.getString("role"));
+                intern.setOnField(rs.getBoolean("is_onfield"));
+                intern.setInternshipStart(rs.getDate("internship_start"));
+                intern.setInternshipEnd(rs.getDate("internship_end"));
+                intern.setPersonalLeaveRemaining(rs.getInt("personal_leave_remaining"));
+                intern.setAccountStatus(rs.getString("account_status"));
+                internsList.add(intern);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return internsList;
+    }
+
+    /**
+     * Restore an archived intern account (set account_status back to 'active')
+     */
+    public boolean unarchiveUser(int userId) {
+        String sql = "UPDATE users SET account_status = 'active' WHERE user_id = ? AND account_status = 'archived'";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
     /**
@@ -238,4 +331,4 @@ public class UserDAO {
 
         return false;
     }
-}
+}

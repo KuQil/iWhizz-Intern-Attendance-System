@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.sql.Date;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -59,14 +60,6 @@ public class LeaveServlet extends HttpServlet {
                 showHistory(request, response);
                 break;
 
-            case "approve":
-                approveLeave(request, response);
-                break;
-
-            case "reject":
-                rejectLeave(request, response);
-                break;
-
             default:
                 response.sendRedirect("login.jsp");
 
@@ -104,7 +97,7 @@ public class LeaveServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        User user = (User) session.getAttribute("user");
+        User user = (session != null) ? (User) session.getAttribute("user") : null;
 
         if (user == null) {
 
@@ -121,7 +114,20 @@ public class LeaveServlet extends HttpServlet {
 
         String reason = request.getParameter("reason");
 
-        int totalDays = (int) ChronoUnit.DAYS.between(start, end) + 1;
+        // Friday is the only day off (interns work the other 6 days). Approval skips Fridays,
+        // so the days charged against the leave balance must skip them too.
+        int totalDays = 0;
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            if (d.getDayOfWeek() != DayOfWeek.FRIDAY) {
+                totalDays++;
+            }
+        }
+
+        // end date before start date, or a range that contains only Fridays
+        if (totalDays < 1) {
+            response.sendRedirect("leave.jsp?error=failed");
+            return;
+        }
 
         LeaveApplication leave = new LeaveApplication();
 
@@ -131,6 +137,19 @@ public class LeaveServlet extends HttpServlet {
         leave.setEndDate(Date.valueOf(end));
         leave.setTotalDays(totalDays);
         leave.setReason(reason);
+
+        //Personal Leave Validation
+        if ("Personal".equalsIgnoreCase(leaveType)) {
+
+            int remaining
+                    = leaveDAO.getRemainingPersonalLeave(
+                            user.getUserId());
+
+            if (totalDays > remaining) {
+                response.sendRedirect("leave.jsp?error=insufficient");
+                return;
+            }
+        }
 
         // Supporting Document Upload
 Part part = request.getPart("docs");
@@ -157,19 +176,6 @@ if (part != null && part.getSize() > 0) {
     }
 }
 
-        //Personal Leave Validation
-        if ("Personal".equalsIgnoreCase(leaveType)) {
-
-            int remaining
-                    = leaveDAO.getRemainingPersonalLeave(
-                            user.getUserId());
-
-            if (totalDays > remaining) {
-                response.sendRedirect("leave.jsp?error=insufficient");
-                return;
-            }
-        }
-
         boolean success = leaveDAO.applyLeave(leave);
 
         if (success) {
@@ -191,47 +197,18 @@ if (part != null && part.getSize() > 0) {
 
         HttpSession session = request.getSession(false);
 
-        User user = (User) session.getAttribute("user");
+        User user = (session != null) ? (User) session.getAttribute("user") : null;
+
+        if (user == null) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
 
         request.setAttribute("leaveHistory",leaveDAO.getLeaveHistory(user.getUserId()));
 
         request.setAttribute("remainingLeave",leaveDAO.getRemainingPersonalLeave(user.getUserId()));
 
         request.getRequestDispatcher("leaveHistory.jsp").forward(request, response);
-
-    }
-
-    /*
-     * ==========================================
-     * APPROVE
-     * ==========================================
-     */
-    private void approveLeave(HttpServletRequest request,
-            HttpServletResponse response)
-            throws IOException {
-
-        int leaveId= Integer.parseInt(request.getParameter("leaveId"));
-
-        leaveDAO.approveLeave(leaveId);
-
-        response.sendRedirect("SupervisorLeaveServlet");
-
-    }
-
-    /*
-     * ==========================================
-     * REJECT
-     * ==========================================
-     */
-    private void rejectLeave(HttpServletRequest request,
-            HttpServletResponse response)
-            throws IOException {
-
-        int leaveId = Integer.parseInt(request.getParameter("leaveId"));
-
-        leaveDAO.rejectLeave(leaveId);
-
-        response.sendRedirect("SupervisorLeaveServlet");
 
     }
 

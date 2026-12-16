@@ -28,18 +28,6 @@ public class LoginServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         
-        ConfigManager con = new ConfigManager();
-        
-        
-        //password hash
-        //String hashedPassword = HashUtil.hashPassword(password);
-
-                LocalTime currentTime = LocalTime.now(ZoneId.of("Asia/Kuala_Lumpur"));
-LocalTime expectedTime = LocalTime.parse(ConfigManager.get("clock_in_time"));
-
-System.out.println("DEBUG -> Current MY Time: " + currentTime);
-System.out.println("DEBUG -> Config Expected Time: " + expectedTime);
-System.out.println("DEBUG -> Is Late? " + currentTime.isAfter(expectedTime));
 
         UserDAO userDAO = new UserDAO();
 

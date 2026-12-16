@@ -152,64 +152,96 @@ public class LeaveDAO {
     }
 
     public boolean approveLeave(int leaveId) {
-        String selectSql = "SELECT * FROM leave_application WHERE leave_id = ?";
-        String updateLeaveSql = "UPDATE leave_application SET status = 'Approved', reviewed_date = NOW() WHERE leave_id = ?";
-        String insertAttendanceSql = "INSERT INTO attendance (user_id, attendance_date, attendance_status) VALUES (?, ?, ?) "
-                + "ON DUPLICATE KEY UPDATE attendance_status = 'On Leave'";
-
+        // Only a Pending application can be approved (stops a double click / replayed link from
+        // writing the leave days twice or approving something already rejected).
+        String selectSql = "SELECT user_id, start_date, end_date, leave_type "
+                + "FROM leave_application WHERE leave_id = ? AND status = 'Pending'";
+        String updateLeaveSql = "UPDATE leave_application SET status = 'Approved', reviewed_date = NOW() "
+                + "WHERE leave_id = ? AND status = 'Pending'";
+        // The attendance table has NO unique key on (user_id, attendance_date), so the old
+        // "INSERT ... ON DUPLICATE KEY UPDATE" never updated anything: it inserted a second row
+        // for any day that already had one (the nightly event creates an 'Absent' row for every
+        // intern). Update the existing row if there is one, otherwise insert.
+        String updateAttendanceSql = "UPDATE attendance SET attendance_status = ? "
+                + "WHERE user_id = ? AND attendance_date = ? AND clock_in IS NULL";
+        String insertAttendanceSql = "INSERT INTO attendance (user_id, attendance_date, attendance_status) "
+                + "SELECT ?, ?, ? FROM DUAL WHERE NOT EXISTS "
+                + "(SELECT 1 FROM attendance WHERE user_id = ? AND attendance_date = ?)";
+        // The nightly event only refreshes users.is_onfield once a day, so an Out Station leave
+        // that is approved for today would not take effect until tomorrow.
+        String onFieldSql = "UPDATE users SET is_onfield = 1 "
+                + "WHERE user_id = ? AND CURDATE() BETWEEN ? AND ? AND DAYOFWEEK(CURDATE()) <> 6";
         Connection conn = null;
-
         try {
             conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
 
             // 1. Fetch leave details
-            int userId = 0;
-            Date startDate = null;
-            Date endDate = null;
-            String type = null;
-
+            int userId;
+            Date startDate;
+            Date endDate;
+            String type;
             try (PreparedStatement psSelect = conn.prepareStatement(selectSql)) {
                 psSelect.setInt(1, leaveId);
                 try (ResultSet rs = psSelect.executeQuery()) {
-                    if (rs.next()) {
-                        userId = rs.getInt("user_id");
-                        startDate = rs.getDate("start_date");
-                        endDate = rs.getDate("end_date");
-                        type = rs.getString("leave_type");
-                    } else {
+                    if (!rs.next()) {
                         conn.rollback();
                         return false;
                     }
+                    userId = rs.getInt("user_id");
+                    startDate = rs.getDate("start_date");
+                    endDate = rs.getDate("end_date");
+                    type = rs.getString("leave_type");
                 }
             }
 
-            // 2. Update leave status to Approved
+            // 2. Mark the application as Approved
             try (PreparedStatement psUpdate = conn.prepareStatement(updateLeaveSql)) {
                 psUpdate.setInt(1, leaveId);
-                psUpdate.executeUpdate();
+                if (psUpdate.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
             }
 
-            // 3. Generate attendance inputs for each date in the leave duration
+            // 3. Write the leave type into attendance for every working day in the range.
+            //    The leave type is stored exactly as applied ("Personal", "Medical", "Out Station").
             LocalDate start = startDate.toLocalDate();
             LocalDate end = endDate.toLocalDate();
-
-            try (PreparedStatement psAttendance = conn.prepareStatement(insertAttendanceSql)) {
+            try (PreparedStatement psUpd = conn.prepareStatement(updateAttendanceSql);
+                    PreparedStatement psIns = conn.prepareStatement(insertAttendanceSql)) {
                 for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
-
                     if (date.getDayOfWeek() == DayOfWeek.FRIDAY) {
                         continue;
                     }
+                    Date sqlDate = Date.valueOf(date);
 
-                    psAttendance.setInt(1, userId);
-                    psAttendance.setDate(2, Date.valueOf(date));
-                    psAttendance.setString(3, type);
-                    psAttendance.addBatch();
+                    psUpd.setString(1, type);
+                    psUpd.setInt(2, userId);
+                    psUpd.setDate(3, sqlDate);
+                    psUpd.executeUpdate();
+
+                    psIns.setInt(1, userId);
+                    psIns.setDate(2, sqlDate);
+                    psIns.setString(3, type);
+                    psIns.setInt(4, userId);
+                    psIns.setDate(5, sqlDate);
+                    psIns.executeUpdate();
                 }
-                psAttendance.executeBatch();
             }
 
-            return true;
+            // 4. Out Station leave that covers today: switch the geofence exemption on right away
+            if ("Out Station".equalsIgnoreCase(type)) {
+                try (PreparedStatement psField = conn.prepareStatement(onFieldSql)) {
+                    psField.setInt(1, userId);
+                    psField.setDate(2, startDate);
+                    psField.setDate(3, endDate);
+                    psField.executeUpdate();
+                }
+            }
 
+            conn.commit();
+            return true;
         } catch (Exception e) {
             if (conn != null) {
                 try {
@@ -229,31 +261,21 @@ public class LeaveDAO {
                 }
             }
         }
-
         return false;
     }
 
-    /**
-     * Reject Leave Application
-     */
     public boolean rejectLeave(int leaveId) {
-        String sql = "UPDATE leave_application SET status = 'Rejected', reviewed_date = NOW() WHERE leave_id = ?";
-
+        String sql = "UPDATE leave_application SET status = 'Rejected', reviewed_date = NOW() "
+                + "WHERE leave_id = ? AND status = 'Pending'";
         try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-
             ps.setInt(1, leaveId);
             return ps.executeUpdate() > 0;
-
         } catch (Exception e) {
             e.printStackTrace();
         }
-
         return false;
     }
 
-    /**
-     * Fetch ALL Leave Applications for Supervisor (Pending, Approved, Rejected)
-     */
     public List<LeaveApplication> getAllLeavesForSupervisor() {
         List<LeaveApplication> list = new ArrayList<>();
 

@@ -48,6 +48,10 @@ public class SupervisorInternManagementServlet extends HttpServlet {
             deleteIntern(request, response);
         } else if ("archive".equals(action)) {
             archiveIntern(request, response);
+        } else if ("archived".equals(action)) {
+            showArchivedInterns(request, response);
+        } else if ("unarchive".equals(action)) {
+            unarchiveIntern(request, response);
         } else if ("update".equals(action)) {
             updateIntern(request, response);
         } else {
@@ -71,6 +75,32 @@ public class SupervisorInternManagementServlet extends HttpServlet {
         request.setAttribute("internsList", internsList);
         request.setAttribute("activeMenu", "interns");
         request.getRequestDispatcher("supervisorInternManagement.jsp").forward(request, response);
+    }
+
+    /**
+     * Display archived (finished) interns so their reports stay reachable
+     */
+    private void showArchivedInterns(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setAttribute("internsList", userDAO.getAllArchivedInterns());
+        request.setAttribute("activeMenu", "archived");
+        request.getRequestDispatcher("supervisorArchivedInterns.jsp").forward(request, response);
+    }
+
+    /**
+     * Restore an archived intern account to active
+     */
+    private void unarchiveIntern(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        try {
+            int userId = Integer.parseInt(request.getParameter("userId"));
+            boolean success = userDAO.unarchiveUser(userId);
+            response.sendRedirect("SupervisorInternManagementServlet?action=archived&"
+                    + (success ? "success=restored" : "error=restore_failed"));
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendRedirect("SupervisorInternManagementServlet?action=archived&error=invalid");
+        }
     }
 
     /**

@@ -13,6 +13,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 /**
  *
@@ -22,6 +23,15 @@ public class UserServlet extends HttpServlet {
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
+        // Only a logged-in supervisor may create accounts
+        HttpSession session = request.getSession(false);
+        User loggedIn = (session != null) ? (User) session.getAttribute("user") : null;
+        if (loggedIn == null || !"supervisor".equalsIgnoreCase(loggedIn.getRole())) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
+
         String action = request.getParameter("action");
 
         if ("add".equals(action)) {
@@ -68,6 +78,8 @@ public class UserServlet extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
+            // bad / missing form values used to leave the supervisor on a blank page
+            response.sendRedirect("addUser.jsp?error=fail");
         }
     
     }

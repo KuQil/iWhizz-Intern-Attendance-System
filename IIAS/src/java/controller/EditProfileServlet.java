@@ -18,7 +18,7 @@ public class EditProfileServlet extends HttpServlet {
             throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
-        User currentSessionUser = (User) session.getAttribute("user");
+        User currentSessionUser = (session != null) ? (User) session.getAttribute("user") : null;
 
         // Security Check
         if (currentSessionUser == null || !"intern".equals(currentSessionUser.getRole())) {
@@ -49,7 +49,7 @@ public class EditProfileServlet extends HttpServlet {
         }
 
         UserDAO dao = new UserDAO();
-        boolean success = dao.updateUserProfile(tempUser);
+        boolean success = dao.updateOwnProfile(tempUser);
 
         if (success) {
             // ONLY update session object after DB update succeeds

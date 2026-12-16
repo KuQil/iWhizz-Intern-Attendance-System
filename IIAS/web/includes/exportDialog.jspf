@@ -1,0 +1,92 @@
+<%--
+    PDF export dialog, shared by the supervisor pages.
+    Include it once, just before </body>, then call:
+        openExport(userId, fullName, startDate, endDate)
+    startDate / endDate may be '' (empty = the whole internship).
+--%>
+<%!
+    // HTML-escape text that is placed into an attribute
+    private static String esc(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    // only a plain yyyy-MM-dd date may be copied from the URL into the page
+    private static String safeDate(String s) {
+        return (s != null && s.matches("\\d{4}-\\d{2}-\\d{2}")) ? s : "";
+    }
+%>
+<style>
+    .export-dialog { border: none; border-radius: 14px; padding: 0; width: min(460px, 92vw);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, .28); color: #222; font-family: inherit; }
+    .export-dialog::backdrop { background: rgba(20, 30, 50, .5); }
+    .export-head { padding: 20px 22px 8px; }
+    .export-head h3 { margin: 0 0 6px; font-size: 18px; }
+    .export-head p { margin: 0; font-size: 13px; color: #6c757d; }
+    .export-head p#exportWho { color: #222; font-weight: 700; font-size: 14px; }
+    .export-body { padding: 12px 22px 6px; display: grid; gap: 10px; }
+    .export-option { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid #dde2ea;
+        border-radius: 10px; text-decoration: none; color: inherit; transition: border-color .15s, background .15s; }
+    .export-option:hover, .export-option:focus-visible { border-color: #1a3d73; background: #f4f7fc; outline: none; }
+    .export-option i { font-size: 22px; color: #1a3d73; width: 28px; text-align: center; }
+    .export-option strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .export-option small { display: block; color: #6c757d; font-size: 12px; line-height: 1.45; }
+    .export-foot { padding: 12px 22px 18px; text-align: right; }
+</style>
+
+<dialog id="exportDialog" class="export-dialog">
+    <div class="export-head">
+        <h3><i class="fa-solid fa-file-pdf"></i> Export PDF</h3>
+        <p id="exportWho"></p>
+        <p id="exportPeriod"></p>
+    </div>
+    <div class="export-body">
+        <a id="exportReport" class="export-option" href="#">
+            <i class="fa-solid fa-list-ul"></i>
+            <span>
+                <strong>Daily report</strong>
+                <small>Summary and pie chart, then a table with one row per day and the clock-in / clock-out times.</small>
+            </span>
+        </a>
+        <a id="exportMatrix" class="export-option" href="#">
+            <i class="fa-solid fa-table-cells"></i>
+            <span>
+                <strong>Monthly table</strong>
+                <small>Summary and pie chart, then all months in one grid: a row per month, a column per day. Landscape page.</small>
+            </span>
+        </a>
+    </div>
+    <div class="export-foot">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('exportDialog').close()">Cancel</button>
+    </div>
+</dialog>
+
+<script>
+    function openExport(userId, fullName, startDate, endDate) {
+        var base = 'InternReportPdfServlet?userId=' + encodeURIComponent(userId)
+                + (startDate ? '&startDate=' + encodeURIComponent(startDate) : '')
+                + (endDate ? '&endDate=' + encodeURIComponent(endDate) : '');
+        document.getElementById('exportReport').href = base + '&type=report';
+        document.getElementById('exportMatrix').href = base + '&type=matrix';
+        document.getElementById('exportWho').textContent = fullName;
+        document.getElementById('exportPeriod').textContent = (startDate || endDate)
+                ? 'Period: ' + (startDate || 'start of internship') + ' to ' + (endDate || 'today')
+                : 'Period: whole internship';
+        document.getElementById('exportDialog').showModal();
+    }
+
+    (function () {
+        var dlg = document.getElementById('exportDialog');
+        // close the dialog after a format was chosen (the download starts by itself)
+        // and when the dark area around it is clicked
+        dlg.addEventListener('click', function (e) {
+            var onOption = e.target.closest && e.target.closest('.export-option');
+            if (e.target === dlg || onOption) {
+                setTimeout(function () { dlg.close(); }, 150);
+            }
+        });
+    })();
+</script>
