@@ -220,11 +220,65 @@
 
                 if (video) {
                     video.style.display = "block";
-                    navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}})
+
+                    // Release a previous stream / tracker first (Retake) so iOS Safari
+                    // never ends up with two live camera requests at once
+                    if (trackerTask) {
+                        trackerTask.stop();
+                        trackerTask = null;
+                    }
+                    if (localStream) {
+                        localStream.getTracks().forEach(track => track.stop());
+                        localStream = null;
+                    }
+
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        alert("Unable to access camera.");
+                        return;
+                    }
+
+                    // iOS Safari only plays an inline video that is muted + playsinline
+                    video.muted = true;
+                    video.setAttribute("muted", "");
+                    video.setAttribute("playsinline", "");
+                    video.setAttribute("webkit-playsinline", "");
+
+                    navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}, audio: false})
                             .then(function (stream) {
                                 localStream = stream;
                                 video.srcObject = stream;
-                                initFaceTracking();
+
+                                // Face tracking is started AFTER the camera is really running and
+                                // is kept out of the camera .catch, so a tracking problem can no
+                                // longer show "Unable to access camera." while the camera works
+                                const begin = function () {
+                                    try {
+                                        initFaceTracking();
+                                    } catch (err) {
+                                        console.error("Face tracking unavailable:", err);
+                                        enableCaptureWithoutTracking();
+                                    }
+                                };
+                                let started = false;
+                                const startOnce = function () {
+                                    if (started) return;
+                                    started = true;
+                                    begin();
+                                };
+                                video.onloadedmetadata = function () {
+                                    const playing = video.play();
+                                    if (playing && playing.then) {
+                                        playing.then(startOnce).catch(startOnce);
+                                    } else {
+                                        startOnce();
+                                    }
+                                };
+                                // safety net if loadedmetadata already fired
+                                setTimeout(function () {
+                                    if (video.readyState >= 1) {
+                                        video.onloadedmetadata();
+                                    }
+                                }, 500);
                             })
                             .catch(function () {
                                 alert("Unable to access camera.");
@@ -232,16 +286,34 @@
                 }
             }
 
+            // Used only when the face detector cannot run on a device: the camera works,
+            // so the intern can still take the selfie
+            function enableCaptureWithoutTracking() {
+                captureBtn.disabled = false;
+                captureBtn.style.opacity = "1";
+                captureBtn.style.cursor = "pointer";
+                if (faceStatus) {
+                    faceStatus.innerText = "Face check unavailable. Position your face and take the selfie.";
+                    faceStatus.style.color = "#2e7d32";
+                }
+            }
+
             // Initialize tracking.js face detector
             function initFaceTracking() {
-                if (!tracking) return;
+                if (typeof tracking === "undefined") {
+                    // tracking.js did not load (blocked / offline)
+                    enableCaptureWithoutTracking();
+                    return;
+                }
                 
                 let tracker = new tracking.ObjectTracker('face');
                 tracker.setInitialScale(4);
                 tracker.setStepSize(2);
                 tracker.setEdgesDensity(0.1);
 
-                trackerTask = tracking.track('#video', tracker, { camera: true });
+                // camera: false -> track the <video> that already has the stream. { camera: true } made
+                // tracking.js open the camera a SECOND time, which iOS Safari rejects
+                trackerTask = tracking.track('#video', tracker, { camera: false });
 
                 tracker.on('track', function(event) {
                     if (event.data.length > 0) {
@@ -264,9 +336,11 @@
             function stopCamera() {
                 if (trackerTask) {
                     trackerTask.stop();
+                    trackerTask = null;
                 }
                 if (localStream) {
                     localStream.getTracks().forEach(track => track.stop());
+                    localStream = null;
                 }
                 if (video) {
                     video.style.display = "none";
