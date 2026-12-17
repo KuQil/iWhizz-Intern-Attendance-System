@@ -52,13 +52,13 @@
 
                 <!-- Filter Card -->
                 <div class="filter-card">
-                    <div class="filter-group">
-                        <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name:</label>
+                    <div class="filter-group grow">
+                        <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name</label>
                         <input type="text" id="searchName" class="filter-input" placeholder="Search by name..." onkeyup="filterTable()">
                     </div>
 
                     <div class="filter-group">
-                        <label for="filterStatus"><i class="fa-solid fa-filter"></i> Status:</label>
+                        <label for="filterStatus"><i class="fa-solid fa-filter"></i> Status</label>
                         <select id="filterStatus" class="filter-select" onchange="filterTable()">
                             <option value="">All Statuses</option>
                             <option value="Pending">Pending</option>
@@ -67,7 +67,18 @@
                         </select>
                     </div>
 
-                    <button class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <div class="filter-group">
+                        <label for="filterType"><i class="fa-solid fa-list-check"></i> Leave Type</label>
+                        <select id="filterType" class="filter-select" onchange="filterTable()">
+                            <option value="">All Types</option>
+                            <option value="personal">Personal</option>
+                            <option value="medical">Medical</option>
+                            <option value="out station">Out Station</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <span class="result-count" id="resultCount"></span>
                 </div>
 
                 <div class="table-responsive">
@@ -95,28 +106,28 @@
                                             badgeClass = "badge-rejected";
                             %>
                             <tr class="leave-row">
-                                <td><%= leave.getLeaveId()%></td>
+                                <td>#<%= leave.getLeaveId()%></td>
                                 <td class="intern-name"><strong><%= leave.getInternName()%></strong></td>
-                                <td><%= leave.getLeaveType()%></td>
-                                <td>
+                                <td class="leave-type"><%= leave.getLeaveType()%></td>
+                                <td style="white-space: nowrap;">
                                     <%= dateFormat.format(leave.getStartDate())%> <br>
-                                    <small style="color: #6c757d;">to <%= dateFormat.format(leave.getEndDate())%></small>
+                                    <small>to <%= dateFormat.format(leave.getEndDate())%></small>
                                 </td>
                                 <td><%= leave.getTotalDays()%></td>
-                                <td style="max-width: 180px;"><%= leave.getReason()%></td>
+                                <td class="cell-wrap"><%= leave.getReason()%></td>
                                 <td>
                                     <% if (leave.getDocs() != null && !leave.getDocs().trim().isEmpty()) {%>
-                                    <a href="<%= leave.getDocs()%>" target="_blank" style="color: #007bff;">
+                                    <a href="<%= leave.getDocs()%>" target="_blank" class="doc-link">
                                         <i class="fa-solid fa-file"></i> View
                                     </a>
                                     <% } else { %>
-                                    <span style="color: #aaa;">None</span>
+                                    <span class="cell-muted">None</span>
                                     <% }%>
                                 </td>
                                 <td>
                                     <span class="badge <%= badgeClass%> leave-status"><%= leave.getStatus()%></span>
                                 </td>
-                                <td>
+                                <td class="action-cell">
                                     <% if ("Pending".equalsIgnoreCase(leave.getStatus())) {%>
                                     <a href="SupervisorLeaveServlet?action=approve&leaveId=<%= leave.getLeaveId()%>" 
                                        class="btn-action btn-approve"
@@ -129,7 +140,7 @@
                                          <i class="fa-solid fa-xmark"></i> Reject
                                     </a>
                                     <% } else { %>
-                                    <span style="color: #6c757d; font-size: 12px;">Processed</span>
+                                    <span class="cell-muted" style="font-size: 12px;">Processed</span>
                                     <% } %>
                                 </td>
                             </tr>
@@ -191,6 +202,40 @@
                 document.getElementById("filterStatus").value = "";
                 filterTable();
             }
+        </script>
+
+        <script>
+            // Leave-type filter on top of the name/status filters, plus the "Showing X of Y" counter
+            (function () {
+                var baseFilter = filterTable;
+                var baseReset = resetFilters;
+
+                filterTable = function () {
+                    baseFilter();
+                    var type = document.getElementById("filterType").value;
+                    var rows = document.querySelectorAll("#leaveTable tbody .leave-row");
+                    var visible = 0;
+
+                    rows.forEach(function (row) {
+                        var cell = row.querySelector(".leave-type");
+                        var rowType = cell ? cell.textContent.trim().toLowerCase() : "";
+                        if (type !== "" && rowType !== type) row.style.display = "none";
+                        if (row.style.display !== "none") visible++;
+                    });
+
+                    var none = document.getElementById("noResultsRow");
+                    if (none) none.style.display = (visible === 0 && rows.length > 0) ? "" : "none";
+                    var out = document.getElementById("resultCount");
+                    if (out) out.textContent = rows.length ? "Showing " + visible + " of " + rows.length : "";
+                };
+
+                resetFilters = function () {
+                    document.getElementById("filterType").value = "";
+                    baseReset();
+                };
+
+                filterTable();
+            })();
         </script>
     </body>
 </html>

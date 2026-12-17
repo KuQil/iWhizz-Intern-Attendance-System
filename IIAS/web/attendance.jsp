@@ -27,6 +27,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <title>Clock In</title>
+        <link rel="stylesheet" href="css/intern.css">
         <link rel="stylesheet" href="css/attendance.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <!-- Include tracking.js for lightweight face detection -->
@@ -43,11 +44,23 @@
 
     <body>
         
-        <div class="container">
-            <div class="attendance-card">
+        <div class="app">
+            <header class="app-bar">
+                <a href="dashboard.jsp" class="icon-btn" aria-label="Back to homepage">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div class="title">
+                    <h1><%= user.getFullName()%></h1>
+                    <p class="sub">Attendance</p>
+                </div>
+            </header>
+
+            <main class="app-body">
                 
                 <% if (error != null) { %>
-                <div class="alert alert-danger" style="color: red; margin-bottom: 20px; font-weight: bold; text-align: center; font-size: 14px;">
+                <div class="alert alert-danger">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>
                     <% if ("tooEarly".equals(error)) { %>
                     You cannot clock out before 5:00 PM.
                     <% } else if ("outsideGeofence".equals(error)) { %>
@@ -59,21 +72,16 @@
                     <% } else { %>
                     An error occurred. Please try again.
                     <% } %>
+                    </span>
                 </div>
                 <% } %>
 
                 <% if (success != null) {%>
-                <div class="alert alert-success" style="color: green; margin-bottom: 20px; font-weight: bold; text-align: center; font-size: 14px;">
-                    <%= "clockin".equals(success) ? "Clock-in successful!" : "Clock-out successful!"%>
+                <div class="alert alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span><%= "clockin".equals(success) ? "Clock-in successful!" : "Clock-out successful!"%></span>
                 </div>
                 <% }%>
-
-                <div class="header">
-                    <h1><%= user.getFullName()%></h1>
-                    <i class="fa-solid fa-bars"></i>
-                </div>
-
-                <a class="back-link" href="dashboard.jsp">? Back to homepage</a>
 
                 <div class="info">
                     <p><strong>Time:</strong> <span id="currentTime"></span></p>
@@ -82,7 +90,8 @@
                 </div>
 
                 <% if (attendance == null) { %>
-                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #6c757d;">
+                <div class="completed">
+                    <i class="fa-regular fa-calendar-xmark"></i>
                     There is no attendance record for today, so clock-in is not available.
                     If today is a working day, please contact your supervisor.
                 </div>
@@ -97,29 +106,29 @@
                     <input type="hidden" id="latitude" name="latitude">
                     <input type="hidden" id="longitude" name="longitude">
 
-                    <div class="camera-container" style="position: relative; overflow: hidden;">
-                        <video id="video" autoplay playsinline style="width: 100%; border-radius: 8px; background: #000;"></video>
+                    <div class="camera-container">
+                        <video id="video" autoplay playsinline></video>
                         <canvas id="canvas" style="display:none;"></canvas>
-                        <img id="preview" style="display:none; width: 100%; border-radius: 8px;">
+                        <img id="preview" style="display:none;">
                         <input type="hidden" id="selfie" name="selfie">
 
-                        <p id="faceStatus" style="font-size: 13px; font-weight: bold; color: #d9534f; margin: 8px 0;">Looking for a face...</p>
+                        <p id="faceStatus" class="face-status">Looking for a face...</p>
 
-                        <br>
-                        <button type="button" id="captureBtn" class="camera-btn" onclick="captureSelfie()" disabled style="opacity: 0.6; cursor: not-allowed;">Take Selfie</button>
-                        <button type="button" id="retakeBtn" class="camera-btn" onclick="startCamera()" style="display: none; background-color: #6c757d;">Retake Selfie</button>
+                        <div class="camera-actions">
+                            <button type="button" id="captureBtn" class="camera-btn" onclick="captureSelfie()" disabled><i class="fa-solid fa-camera"></i> Take Selfie</button>
+                            <button type="button" id="retakeBtn" class="camera-btn secondary" onclick="startCamera()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> Retake Selfie</button>
+                        </div>
                     </div>
 
-                    <div class="input-group" style="margin-bottom: 20px; text-align: left;">
-                        <label for="comment" style="display: block; font-weight: bold; margin-bottom: 8px; font-size: 14px; color: #333;">
+                    <div class="input-group">
+                        <label for="comment">
                             <i class="fa-solid fa-comment-dots"></i> Add a comment/notes (Optional):
                         </label>
                         <textarea 
                             id="comment" 
                             name="comment" 
                             rows="3" 
-                            placeholder="Type any updates, field notes, or remarks here..." 
-                            style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size: 14px; box-sizing: border-box; resize: vertical;"></textarea>
+                            placeholder="Type any updates, field notes, or remarks here..."></textarea>
                     </div>
 
                     <button type="button" class="clock-btn" onclick="clockIn()">Clock-In</button>
@@ -133,41 +142,41 @@
                     <input type="hidden" id="longitude" name="longitude">
                     <input type="hidden" id="attID" name="attID" value="<%=attendance.getAttendanceId()%>">
 
-                    <div class="camera-container" style="position: relative; overflow: hidden;">
-                        <video id="video" autoplay playsinline style="width: 100%; border-radius: 8px; background: #000;"></video>
+                    <div class="camera-container">
+                        <video id="video" autoplay playsinline></video>
                         <canvas id="canvas" style="display:none;"></canvas>
-                        <img id="preview" style="display:none; width: 100%; border-radius: 8px;">
+                        <img id="preview" style="display:none;">
                         <input type="hidden" id="selfie" name="selfie">
 
-                        <p id="faceStatus" style="font-size: 13px; font-weight: bold; color: #d9534f; margin: 8px 0;">Looking for a face...</p>
+                        <p id="faceStatus" class="face-status">Looking for a face...</p>
 
-                        <br>
-                        <button type="button" id="captureBtn" class="camera-btn" onclick="captureSelfie()" disabled style="opacity: 0.6; cursor: not-allowed;">Take Selfie</button>
-                        <button type="button" id="retakeBtn" class="camera-btn" onclick="startCamera()" style="display: none; background-color: #6c757d;">Retake Selfie</button>
+                        <div class="camera-actions">
+                            <button type="button" id="captureBtn" class="camera-btn" onclick="captureSelfie()" disabled><i class="fa-solid fa-camera"></i> Take Selfie</button>
+                            <button type="button" id="retakeBtn" class="camera-btn secondary" onclick="startCamera()" style="display: none;"><i class="fa-solid fa-rotate-left"></i> Retake Selfie</button>
+                        </div>
                     </div>
 
-                    <div class="input-group" style="margin-bottom: 20px; text-align: left;">
-                        <label for="comment" style="display: block; font-weight: bold; margin-bottom: 8px; font-size: 14px; color: #333;">
+                    <div class="input-group">
+                        <label for="comment">
                             <i class="fa-solid fa-comment-dots"></i> Add a comment/notes (Optional):
                         </label>
                         <textarea 
                             id="comment" 
                             name="comment" 
                             rows="3" 
-                            placeholder="Type any updates, field notes, or remarks here..." 
-                            style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size: 14px; box-sizing: border-box; resize: vertical;"></textarea>
+                            placeholder="Type any updates, field notes, or remarks here..."></textarea>
                     </div>
 
                     <button type="button" id="clockOutBtn" onclick="clockOut()" class="clock-btn">Clock-Out</button>
                 </form>
 
                 <% } else if (attendance.getClockIn() == null) { %>
-                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #6c757d;">No clock-in needed today (you are on approved leave).</div>
+                <div class="completed"><i class="fa-regular fa-calendar-check"></i>No clock-in needed today (you are on approved leave).</div>
                 <% } else { %>
-                <div class="completed" style="text-align: center; padding: 20px; font-weight: bold; color: #2e7d32;">Attendance Completed</div>
+                <div class="completed done"><i class="fa-solid fa-circle-check"></i>Attendance Completed</div>
                 <% }%>
 
-            </div> 
+            </main> 
         </div>
 
         <script>

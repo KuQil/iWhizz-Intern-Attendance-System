@@ -47,11 +47,11 @@
             <div class="container">
                 
                 <!-- Back Button & Header -->
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                <div class="toolbar">
                     <a href="SupervisorInternManagementServlet" class="btn btn-outline">
                         <i class="fa-solid fa-arrow-left"></i> Back
                     </a>
-                    <div class="header" style="margin: 0;">
+                    <div class="header">
                         <h2><i class="fa-solid fa-pen-to-square"></i> Edit Intern Information</h2>
                     </div>
                 </div>
@@ -61,37 +61,39 @@
                     <form action="SupervisorInternManagementServlet?action=update" method="POST" class="form-grid">
                         <input type="hidden" name="userId" value="<%= intern.getUserId()%>">
 
-                        <div class="form-group">
-                            <label>Full Name</label>
-                            <input type="text" name="fullName" value="<%= intern.getFullName()%>" placeholder="Enter intern's full name" required>
+                        <div class="form-group full">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" value="<%= intern.getFullName()%>" placeholder="Enter intern's full name" required>
                         </div>
 
                         <div class="form-group">
-                            <label>Username</label>
-                            <input type="text" name="username" value="<%= intern.getUsername()%>" placeholder="Enter username" required>
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" value="<%= intern.getUsername()%>" placeholder="Enter username" required>
                         </div>
 
                         <div class="form-group">
-                            <label>Password (Leave blank to keep current)</label>
-                            <input type="password" name="password" placeholder="Leave blank to keep current password">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" placeholder="Leave blank to keep current password">
+                            <span class="form-hint">Leave blank to keep current</span>
                         </div>
 
                         <div class="form-group">
-                            <label>Internship Start Date</label>
-                            <input type="date" name="startDate" value="<%= intern.getInternshipStart()%>" required>
+                            <label for="startDate">Internship Start Date</label>
+                            <input type="date" id="startDate" name="startDate" value="<%= intern.getInternshipStart()%>" required>
                         </div>
 
                         <div class="form-group">
-                            <label>Internship End Date</label>
-                            <input type="date" name="endDate" value="<%= intern.getInternshipEnd()%>" required>
+                            <label for="endDate">Internship End Date</label>
+                            <input type="date" id="endDate" name="endDate" value="<%= intern.getInternshipEnd()%>" required>
                         </div>
 
                         <div class="form-group">
-                            <label>Personal Leave Remaining</label>
-                            <input type="number" name="leaveRemaining" value="<%= intern.getPersonalLeaveRemaining()%>" min="0" required>
+                            <label for="leaveRemaining">Personal Leave Remaining</label>
+                            <input type="number" id="leaveRemaining" name="leaveRemaining" value="<%= intern.getPersonalLeaveRemaining()%>" min="0" required>
+                            <span class="form-hint">Days</span>
                         </div>
 
-                        <div style="display: flex; gap: 12px;">
+                        <div class="form-actions">
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa-solid fa-save"></i> Save Changes
                             </button>

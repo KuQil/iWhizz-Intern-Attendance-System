@@ -32,145 +32,61 @@
     <title>Leave History</title>
     <!-- FontAwesome icons for UI consistency -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        .history-container {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 25px;
-            background: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .header-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            border-bottom: 2px solid #f1f1f1;
-            padding-bottom: 15px;
-        }
-        .header-title h2 {
-            margin: 0;
-            color: #333;
-        }
-        .header-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-        .balance-badge {
-            background-color: #e3f2fd;
-            color: #0d47a1;
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 14px;
-        }
-        .btn-apply {
-            background-color: #28a745;
-            color: white;
-            padding: 8px 16px;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 14px;
-            transition: background 0.3s ease;
-        }
-        .btn-apply:hover {
-            background-color: #218838;
-        }
-        .history-table-container {
-            overflow-x: auto;
-        }
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-            text-align: left;
-        }
-        .history-table th, .history-table td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .history-table th {
-            background-color: #f8f9fa;
-            color: #495057;
-            font-weight: 600;
-        }
-        .history-table tr:hover {
-            background-color: #f1f3f5;
-        }
-        /* Status Badges */
-        .status-badge {
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 12px;
-            display: inline-block;
-            text-align: center;
-        }
-        .status-pending {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-        .status-approved {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        .status-rejected {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-        .cert-link {
-            color: #007bff;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .cert-link:hover {
-            text-decoration: underline;
-        }
-        .no-data {
-            text-align: center;
-            color: #6c757d;
-            padding: 30px;
-            font-style: italic;
-        }
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #6c757d;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .back-link:hover {
-            color: #333;
-        }
-    </style>
+    <link rel="stylesheet" href="css/intern.css">
 </head>
 <body>
 
-<div class="history-container">
+<div class="app wide">
     
     <!-- Top Bar Navigation & Title -->
-    <div class="header-section">
-        <div class="header-title">
-            <h2><i class="fa-solid fa-clock-rotate-left"></i> Leave Application History</h2>
+    <header class="app-bar">
+        <a href="dashboard.jsp" class="icon-btn" aria-label="Back to dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="title">
+            <h1>Leave Application History</h1>
+            <p class="sub">Your leave requests and their status</p>
         </div>
-        <div class="header-actions">
-            <span class="balance-badge">
-                <i class="fa-solid fa-wallet"></i> Personal Leave: <%= remainingLeave %> Days Left
-            </span>
-            <a href="leave.jsp" class="btn-apply">
-                <i class="fa-solid fa-plus"></i> Apply Leave
-            </a>
+    </header>
+
+    <main class="app-body">
+
+    <div class="filter-bar" style="justify-content: space-between; align-items: center;">
+        <span class="chip">
+            <i class="fa-solid fa-wallet"></i> Personal Leave: <%= remainingLeave %> Days Left
+        </span>
+        <a href="leave.jsp" class="btn btn-success">
+            <i class="fa-solid fa-plus"></i> Apply Leave
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+        <div class="filter-field">
+            <label for="filterStatus">Status</label>
+            <select id="filterStatus" onchange="filterLeave()">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
         </div>
+        <div class="filter-field">
+            <label for="filterType">Leave Type</label>
+            <select id="filterType" onchange="filterLeave()">
+                <option value="">All Types</option>
+                <option value="personal">Personal</option>
+                <option value="medical">Medical</option>
+                <option value="out station">Out Station</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="resetLeaveFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+        <span class="result-count" id="resultCount"></span>
     </div>
 
     <!-- Leave Records Table -->
     <div class="history-table-container">
-        <table class="history-table">
+        <table class="data-table" id="leaveTable">
             <thead>
                 <tr>
                     <th>Applied Date</th>
@@ -193,25 +109,25 @@
                             statusClass = "status-rejected";
                         }
                 %>
-                <tr>
-                    <td><%= leave.getAppliedDate() != null ? timestampFormat.format(leave.getAppliedDate()) : "-" %></td>
-                    <td><strong><%= leave.getLeaveType() %></strong></td>
-                    <td>
+                <tr class="leave-row">
+                    <td data-label="Applied"><%= leave.getAppliedDate() != null ? timestampFormat.format(leave.getAppliedDate()) : "-" %></td>
+                    <td data-label="Type" class="leave-type"><strong><%= leave.getLeaveType() %></strong></td>
+                    <td data-label="Duration" style="white-space: nowrap;">
                         <%= dateFormat.format(leave.getStartDate()) %> <br>
-                        <small style="color: #6c757d;">to <%= dateFormat.format(leave.getEndDate()) %></small>
+                        <small>to <%= dateFormat.format(leave.getEndDate()) %></small>
                     </td>
-                    <td><%= leave.getTotalDays() %> <%= leave.getTotalDays() > 1 ? "Days" : "Day" %></td>
-                    <td style="max-width: 180px; word-break: break-word;"><%= leave.getReason() %></td>
-                    <td>
+                    <td data-label="Days"><%= leave.getTotalDays() %> <%= leave.getTotalDays() > 1 ? "Days" : "Day" %></td>
+                    <td data-label="Reason" style="max-width: 220px; word-break: break-word;"><%= leave.getReason() %></td>
+                    <td data-label="Attachment">
                         <% if (leave.getDocs() != null && !leave.getDocs().trim().isEmpty()) { %>
                             <a href="<%= leave.getDocs() %>" target="_blank" class="cert-link">
                                 <i class="fa-solid fa-file-arrow-down"></i> View File
                             </a>
                         <% } else { %>
-                            <span style="color: #aaa;">None</span>
+                            <span class="cell-muted">None</span>
                         <% } %>
                     </td>
-                    <td>
+                    <td data-label="Status">
                         <span class="status-badge <%= statusClass %>">
                             <%= leave.getStatus() != null ? leave.getStatus() : "Pending" %>
                         </span>
@@ -226,15 +142,52 @@
                     </td>
                 </tr>
                 <% } %>
+                <tr id="noResultsRow" style="display: none;">
+                    <td colspan="7" class="no-data">No matching leave applications found.</td>
+                </tr>
             </tbody>
         </table>
     </div>
 
-    <a href="dashboard.jsp" class="back-link">
+    <a href="dashboard.jsp" class="link-back">
         <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
     </a>
 
+    </main>
 </div>
+
+<script>
+    // Filter the list by status and leave type (runs in the browser, no reload)
+    function filterLeave() {
+        var status = document.getElementById("filterStatus").value;
+        var type = document.getElementById("filterType").value;
+        var rows = document.querySelectorAll("#leaveTable tbody tr.leave-row");
+        var visible = 0;
+
+        rows.forEach(function (row) {
+            var badge = row.querySelector(".status-badge");
+            var typeCell = row.querySelector(".leave-type");
+            var rowStatus = badge ? badge.textContent.trim().toLowerCase() : "";
+            var rowType = typeCell ? typeCell.textContent.trim().toLowerCase() : "";
+            var show = (status === "" || rowStatus === status) && (type === "" || rowType === type);
+            row.style.display = show ? "" : "none";
+            if (show) visible++;
+        });
+
+        var none = document.getElementById("noResultsRow");
+        if (none) none.style.display = (visible === 0 && rows.length > 0) ? "" : "none";
+        var out = document.getElementById("resultCount");
+        if (out) out.textContent = rows.length ? "Showing " + visible + " of " + rows.length : "";
+    }
+
+    function resetLeaveFilters() {
+        document.getElementById("filterStatus").value = "";
+        document.getElementById("filterType").value = "";
+        filterLeave();
+    }
+
+    filterLeave();
+</script>
 
 </body>
 </html>

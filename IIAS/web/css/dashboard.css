@@ -1,235 +1,198 @@
-/*
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
-*/
-/* 
-    Created on : 28 Jun 2026, 10:09:59 am
-    Author     : ASUS
-*/
+/* ==========================================================================
+   Intern dashboard + account page (page specific rules)
+   Shared styles come from css/intern.css
+   ========================================================================== */
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Arial, Helvetica, sans-serif;
+.greeting-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .88);
 }
 
-body{
-    background:#f2f2f2;
-    display:flex;
-    justify-content:center;
-    padding:20px;
+.duty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  font-weight: 700;
 }
 
-.phone-container{
-    width:100%;
-    max-width:450px;
-    min-height:100vh;
-    background:#ffffff;
-    padding:20px;
-    border-radius:12px;
-    box-shadow:
-        0 0 20px rgba(0,0,0,0.1);
-}
-
-.header{
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:20px;
-    border-bottom:
-        1px solid #cccccc;
-    padding-bottom:10px;
-}
-
-.header h2{
-    font-size:32px;
-}
-
-.header p{
-    font-size:18px;
-    margin-top:5px;
-}
-
-.menu-btn{
-
-    border:none;
-    background:none;
-    font-size:28px;
-    cursor:pointer;
-}
-
-.menu{
-
-    display:none;
-    margin-bottom:20px;
-}
-
-.menu a{
-
-    display:block;
-    padding:10px;
-    text-decoration:none;
-    color:#333;
-}
-
-.dashboard-card{
-
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-decoration:none;
-    color:black;
-    background:#d9d9d9;
-    border-radius:20px;
-    height:140px;
-    margin-bottom:25px;
-    transition:0.3s;
-}
-
-.dashboard-card:hover{
-    transform:scale(1.03);
-    background:#cfcfcf;
-}
-
-.dashboard-card i{
-    font-size:45px;
-    margin-bottom:10px;
-}
-
-.dashboard-card h3{
-    font-size:28px;
-    margin-bottom:5px;
-}
-
-.dashboard-card p,
-.dashboard-card span{
-    font-size:18px;
-}
-
-@media(max-width:600px){
-
-    .header h2{
-        font-size:26px;
-    }
-    .dashboard-card{
-        height:120px;
-    }
-    .dashboard-card h3{
-        font-size:22px;
-    }
-    .dashboard-card i{
-        font-size:35px;
-    }
-}
-
-.action-button{
-    width:100%;
-    padding:18px;
-    border:none;
-    border-radius:20px;
-    background:#d9d9d9;
-    font-size:20px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-.action-button:hover{
-    background:#cfcfcf;
-}
-
-.danger{
-    background:#ef4444;
-    color:white;
-}
-
-.back-link{
-    display:block;
-    text-align:center;
-    text-decoration:none;
-    color:#333;
-}
-
-/* ... Keep all your existing dashboard CSS styles completely unchanged above ... */
-
-/* New Action Button section styling */
-.action-section {
-    margin-top: 30px;
-    padding-top: 5px;
-    width: 100%;
-}
-
-.action-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 15px;
-    font-size: 16px;
-    font-weight: bold;
-    text-decoration: none;
-    text-align: center;
-    cursor: pointer;
-    box-sizing: border-box;
-    transition: all 0.2s ease;
-}
-
-/* Red Danger System Variant */
-.danger-btn {
-    background: #dc3545; /* Clean system warning red color */
-    color: #ffffff;
-    box-shadow: 0 4px 6px rgba(220, 53, 69, 0.15);
-}
-
-.danger-btn:hover {
-    background: #bd2130;
-    transform: translateY(-1px);
-}
-
-.danger-btn:active {
-    transform: translateY(0);
-}
-
+/* ---- Menu dropdown (works with hover on desktop and tap on phones) ---- */
 .dropdown {
-    position: relative;
-    display: inline-block;
-        z-index: 10;
+  position: relative;
+  display: inline-block;
+  z-index: 10;
 }
 
 .dropbtn {
-  background-color: #3498db;
-  color: white;
-  padding: 12px 20px;
-  font-size: 16px;
-  border: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-size: 17px;
   cursor: pointer;
 }
+
+.dropbtn:hover,
+.dropbtn:focus { background: rgba(255, 255, 255, .28); outline: none; }
 
 .drop-content {
   display: none;
   position: absolute;
-  background-color: #f1f1f1;
-  min-width: 160px;
-  box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-  z-index: 1;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 190px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(25, 20, 45, .22);
+  overflow: hidden;
 }
 
 .drop-content a {
-  color: black;
-  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  color: var(--ink);
+  font-weight: 700;
   text-decoration: none;
-  display: block;
 }
 
-.drop-content a:hover {
-  background-color: #ddd;
+.drop-content a i { color: var(--brand); width: 18px; text-align: center; }
+.drop-content a:hover { background: var(--brand-50); }
+
+.dropdown:hover .drop-content,
+.dropdown:focus-within .drop-content { display: block; }
+
+/* ---- Dashboard tiles ---- */
+.dashboard-card {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+  margin-bottom: 14px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
 }
 
-.dropdown:hover .drop-content {
-  display: block;
+.dashboard-card::after {
+  content: "\f054";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  color: #b9bfcc;
+  font-size: 14px;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-100);
+  box-shadow: 0 12px 28px rgba(74, 20, 140, .14);
+}
+
+.dashboard-card > i {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 25px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), #2b86c9);
+  box-shadow: 0 8px 16px rgba(59, 161, 231, .3);
+}
+
+.dashboard-card.tile-leave > i {
+  background: linear-gradient(135deg, #8e44d6, var(--brand));
+  box-shadow: 0 8px 16px rgba(74, 20, 140, .28);
+}
+
+.dashboard-card.tile-records > i {
+  background: linear-gradient(135deg, #34b36b, #218a4e);
+  box-shadow: 0 8px 16px rgba(46, 157, 79, .28);
+}
+
+.dashboard-card h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.dashboard-card p,
+.dashboard-card span,
+.dashboard-card #currentTime {
+  grid-column: 2;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dashboard-card #currentTime {
+  color: var(--primary-600);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Logout ---- */
+.action-section { margin-top: 22px; width: 100%; }
+
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 13px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, transform .1s ease;
+}
+
+.danger-btn {
+  background: #fff;
+  color: var(--danger);
+  border: 1px solid #f3c9c9;
+}
+
+.danger-btn:hover { background: var(--danger); color: #fff; }
+.danger-btn:active { transform: translateY(1px); }
+
+/* ---- Edit account form ---- */
+.form-container { padding: 4px 2px; }
+
+@media (min-width: 521px) {
+  .dashboard-card { padding: 20px; }
 }

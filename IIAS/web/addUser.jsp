@@ -23,41 +23,46 @@
         <%@ include file="includes/sidebar.jspf" %>
 
         <div class="main-content">
-            <h1 class="page-title">Add Intern Account</h1>
+            <div class="container">
+                <h1 class="page-title">Add Intern Account</h1>
 
-            <div class="form-card">
-                <form action="UserServlet" method="POST" class="form-grid">
-                    <input type="hidden" name="action" value="add">
+                <div class="form-card">
+                    <form action="UserServlet" method="POST" class="form-grid">
+                        <input type="hidden" name="action" value="add">
 
-                    <div class="form-group">
-                        <label>Username</label>
-                        <input type="text" name="username" placeholder="Create unique username" required>
-                    </div>
+                        <div class="form-group full">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" placeholder="Enter intern's official full name" required>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" name="password" placeholder="Assign account password" required>
-                    </div>
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" placeholder="Create unique username" required>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" name="fullName" placeholder="Enter intern's official full name" required>
-                    </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" placeholder="Assign account password" required>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Internship Start Date</label>
-                        <input type="date" name="startDate" required>
-                    </div>
+                        <div class="form-group">
+                            <label for="startDate">Internship Start Date</label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Internship End Date</label>
-                        <input type="date" name="endDate" required>
-                    </div>
+                        <div class="form-group">
+                            <label for="endDate">Internship End Date</label>
+                            <input type="date" id="endDate" name="endDate" required>
+                        </div>
 
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fa-solid fa-user-plus"></i> Add User Account
-                    </button>
-                </form>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-user-plus"></i> Add User Account
+                            </button>
+                            <a href="SupervisorInternManagementServlet" class="btn btn-outline">Cancel</a>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
 

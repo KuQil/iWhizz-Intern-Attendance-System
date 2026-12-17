@@ -42,36 +42,15 @@
             <div class="container">
                 
                 <!-- Back Button & Header -->
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                <div class="toolbar">
                     <a href="SupervisorInternManagementServlet<%= fromArchive ? "?action=archived" : "" %>" class="btn btn-outline">
                         <i class="fa-solid fa-arrow-left"></i> Back
                     </a>
-                    <div class="header" style="margin: 0;">
+                    <div class="header">
                         <h2><i class="fa-solid fa-history"></i> Attendance History</h2>
                     </div>
-                </div>
-
-                <!-- Intern Info Card -->
-                <div class="record-card">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
-                        <div>
-                            <p style="color: #6c757d; font-size: 12px; text-transform: uppercase;">Intern Name</p>
-                            <p style="margin: 0; font-weight: bold; font-size: 16px;"><%= intern.getFullName()%></p>
-                        </div>
-                        <div>
-                            <p style="color: #6c757d; font-size: 12px; text-transform: uppercase;">Username</p>
-                            <p style="margin: 0; font-weight: bold; font-size: 16px;"><%= intern.getUsername()%></p>
-                        </div>
-                        <div>
-                            <p style="color: #6c757d; font-size: 12px; text-transform: uppercase;">Internship Period</p>
-                            <p style="margin: 0; font-weight: bold; font-size: 14px;"><%= intern.getInternshipStart()%> to <%= intern.getInternshipEnd()%></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Export (whole internship up to today) -->
-                <div style="display: flex; gap: 10px; margin-bottom: 16px;">
-                    <button type="button" class="btn btn-primary"
+                    <!-- Export (whole internship up to today) -->
+                    <button type="button" class="btn btn-primary" style="margin-left: auto;"
                             data-id="<%= intern.getUserId()%>"
                             data-name="<%= esc(intern.getFullName())%>"
                             onclick="openExport(this.dataset.id, this.dataset.name, '', '')">
@@ -79,10 +58,28 @@
                     </button>
                 </div>
 
+                <!-- Intern Info Card -->
+                <div class="record-card">
+                    <div class="info-grid">
+                        <div>
+                            <p class="label">Intern Name</p>
+                            <p class="value"><%= intern.getFullName()%></p>
+                        </div>
+                        <div>
+                            <p class="label">Username</p>
+                            <p class="value"><%= intern.getUsername()%></p>
+                        </div>
+                        <div>
+                            <p class="label">Internship Period</p>
+                            <p class="value"><%= intern.getInternshipStart()%> to <%= intern.getInternshipEnd()%></p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Filter Card -->
                 <div class="filter-card">
                     <div class="filter-group">
-                        <label for="filterStatus"><i class="fa-solid fa-filter"></i> Attendance Status:</label>
+                        <label for="filterStatus"><i class="fa-solid fa-filter"></i> Attendance Status</label>
                         <select id="filterStatus" class="filter-select" onchange="filterTable()">
                             <option value="">All Status</option>
                             <option value="present">Present</option>
@@ -94,7 +91,18 @@
                         </select>
                     </div>
 
-                    <button class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <div class="filter-group">
+                        <label for="filterFrom"><i class="fa-regular fa-calendar"></i> From</label>
+                        <input type="date" id="filterFrom" class="filter-input" onchange="filterTable()">
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filterTo"><i class="fa-regular fa-calendar-check"></i> To</label>
+                        <input type="date" id="filterTo" class="filter-input" onchange="filterTable()">
+                    </div>
+
+                    <button type="button" class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <span class="result-count" id="resultCount"></span>
                 </div>
 
                 <!-- Attendance History Table -->
@@ -119,7 +127,7 @@
                                         String imgOut = att.getSelfiePathOut();
                             %>
                             <tr class="attendance-row" data-status="<%= status%>">
-                                <td><strong><%= (att.getAttendanceDate() != null) ? dateFormat.format(att.getAttendanceDate()) : "N/A"%></strong></td>
+                                <td style="white-space: nowrap;"><strong><%= (att.getAttendanceDate() != null) ? dateFormat.format(att.getAttendanceDate()) : "N/A"%></strong></td>
                                 <td><%= (att.getClockIn() != null) ? timeFormat.format(att.getClockIn()) : "-"%></td>
                                 <td>
                                     <% if (imgIn != null && !imgIn.trim().isEmpty()) {%>
@@ -141,7 +149,7 @@
                                         <%= status%>
                                     </span>
                                 </td>
-                                <td><%= (att.getComment() != null && !att.getComment().isEmpty()) ? att.getComment() : "-"%></td>
+                                <td class="cell-wrap"><%= (att.getComment() != null && !att.getComment().isEmpty()) ? att.getComment() : "-"%></td>
                             </tr>
                             <%  }
                             } else { %>
@@ -193,6 +201,42 @@
                 document.getElementById("filterStatus").value = "";
                 filterTable();
             }
+        </script>
+
+        <script>
+            // Date range on top of the status filter, plus the "Showing X of Y" counter
+            (function () {
+                var baseFilter = filterTable;
+                var baseReset = resetFilters;
+
+                filterTable = function () {
+                    baseFilter();
+                    var from = document.getElementById("filterFrom").value;
+                    var to = document.getElementById("filterTo").value;
+                    var rows = document.querySelectorAll("#attendanceTable tbody .attendance-row");
+                    var visible = 0;
+
+                    rows.forEach(function (row) {
+                        var date = row.cells[0].textContent.trim();
+                        var inRange = (from === "" || date >= from) && (to === "" || date <= to);
+                        if (!inRange) row.style.display = "none";
+                        if (row.style.display !== "none") visible++;
+                    });
+
+                    var none = document.getElementById("noResultsRow");
+                    if (none) none.style.display = (visible === 0 && rows.length > 0) ? "" : "none";
+                    var out = document.getElementById("resultCount");
+                    if (out) out.textContent = rows.length ? "Showing " + visible + " of " + rows.length : "";
+                };
+
+                resetFilters = function () {
+                    document.getElementById("filterFrom").value = "";
+                    document.getElementById("filterTo").value = "";
+                    baseReset();
+                };
+
+                filterTable();
+            })();
         </script>
         <%@ include file="includes/exportDialog.jspf" %>
     </body>

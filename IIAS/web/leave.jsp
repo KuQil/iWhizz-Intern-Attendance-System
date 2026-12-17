@@ -28,93 +28,22 @@
     <title>Leave Application</title>
     <!-- FontAwesome for matching UI design icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        .leave-container {
-            max-width: 600px;
-            margin: 30px auto;
-            padding: 25px;
-            background: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .form-title {
-            text-align: center;
-            color: #333;
-            margin-bottom: 20px;
-        }
-        .leave-balance {
-            background-color: #e8f4fd;
-            border-left: 4px solid #2196F3;
-            padding: 12px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-            color: #0d47a1;
-            font-weight: 500;
-        }
-        .alert-danger {
-            background-color: #ffebee;
-            color: #c62828;
-            border-left: 4px solid #f44336;
-            padding: 12px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-        }
-        .form-group {
-            margin-bottom: 18px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            color: #444;
-        }
-        .form-control {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: #2196F3;
-        }
-        .form-row {
-            display: flex;
-            gap: 15px;
-        }
-        .form-row .form-group {
-            flex: 1;
-        }
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-        .btn-submit:hover {
-            background-color: #0056b3;
-        }
-        .attachment-note {
-            font-size: 12px;
-            color: #666;
-            margin-top: 4px;
-        }
-    </style>
+    <link rel="stylesheet" href="css/intern.css">
 </head>
 <body>
 
-<div class="leave-container">
-    <h2 class="form-title"><i class="fa-solid fa-calendar-plus"></i> Apply for Leave</h2>
+<div class="app">
+    <header class="app-bar">
+        <a href="LeaveServlet" class="icon-btn" aria-label="Back to leave history">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="title">
+            <h1>Apply for Leave</h1>
+            <p class="sub">Personal, medical or out station</p>
+        </div>
+    </header>
+
+    <main class="app-body">
 
     <!-- Alert Notifications -->
     <% if ("insufficient".equals(error)) { %>
@@ -129,10 +58,11 @@
 
     <!-- Balance Info -->
     <div class="leave-balance">
-        <i class="fa-solid fa-circle-info"></i> Remaining Personal Leave Entitlement: <strong><%= remainingLeave %> Days</strong>
+        <i class="fa-solid fa-circle-info"></i> <span>Remaining Personal Leave Entitlement: <strong><%= remainingLeave %> Days</strong></span>
     </div>
 
     <!-- Application Form -->
+    <div class="card">
     <form action="LeaveServlet" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
         
         <!-- Hidden Action Field -->
@@ -183,6 +113,11 @@
             <i class="fa-solid fa-paper-plane"></i> Submit Leave Application
         </button>
     </form>
+    </div>
+
+    <a href="LeaveServlet" class="link-back"><i class="fa-solid fa-clock-rotate-left"></i> View leave history</a>
+
+    </main>
 </div>
 
 <script>

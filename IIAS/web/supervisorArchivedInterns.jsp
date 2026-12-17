@@ -36,6 +36,7 @@
             <div class="container">
                 <div class="header">
                     <h2><i class="fa-solid fa-box-archive"></i> Archived Interns</h2>
+                    <a href="SupervisorInternManagementServlet" class="btn btn-outline"><i class="fa-solid fa-users"></i> Active Interns</a>
                 </div>
 
                 <% if ("restored".equals(success)) { %>
@@ -53,11 +54,12 @@
                 <% } %>
 
                 <div class="filter-card">
-                    <div class="filter-group">
-                        <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name:</label>
+                    <div class="filter-group grow">
+                        <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name</label>
                         <input type="text" id="searchName" class="filter-input" placeholder="Search by name or username..." onkeyup="filterTable()">
                     </div>
-                    <button class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <button type="button" class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <span class="result-count" id="resultCount"></span>
                 </div>
 
                 <div class="table-responsive">
@@ -78,11 +80,11 @@
                             <tr class="intern-row">
                                 <td class="intern-name"><strong><%= esc(intern.getFullName())%></strong></td>
                                 <td><%= esc(intern.getUsername())%></td>
-                                <td>
+                                <td style="white-space: nowrap;">
                                     <%= intern.getInternshipStart()%> <br>
-                                    <small style="color: #6c757d;">to <%= intern.getInternshipEnd()%></small>
+                                    <small>to <%= intern.getInternshipEnd()%></small>
                                 </td>
-                                <td><span class="status-badge" style="background:#e2e3e5; color:#383d41;">Archived</span></td>
+                                <td><span class="status-badge">Archived</span></td>
                                 <td class="action-cell">
                                     <a href="SupervisorInternManagementServlet?action=viewHistory&userId=<%= intern.getUserId()%>"
                                        class="btn-action btn-primary" title="View Attendance History">
@@ -140,6 +142,22 @@
                 document.getElementById("searchName").value = "";
                 filterTable();
             }
+        </script>
+
+        <script>
+            // Show "Showing X of Y" next to the filters (runs after every filter change)
+            (function () {
+                var baseFilter = filterTable;
+                filterTable = function () {
+                    baseFilter();
+                    var rows = document.querySelectorAll("#internsTable tbody .intern-row");
+                    var visible = 0;
+                    rows.forEach(function (r) { if (r.style.display !== "none") visible++; });
+                    var out = document.getElementById("resultCount");
+                    if (out) out.textContent = rows.length ? "Showing " + visible + " of " + rows.length : "";
+                };
+                filterTable();
+            })();
         </script>
 
         <%@ include file="includes/exportDialog.jspf" %>

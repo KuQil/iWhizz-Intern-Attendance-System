@@ -8,6 +8,7 @@
         <meta charset="UTF-8">
         <title>IIAS Login</title>
         <link rel="stylesheet" href="css/login.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     </head>
 
     <body>
@@ -27,16 +28,25 @@
                                id="username"
                                name="username"
                                placeholder="Enter your username"
+                               autocomplete="username"
+                               autocapitalize="none"
                                required>
                     </div>
 
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input type="password"
-                               id="password"
-                               name="password"
-                               placeholder="Enter your password"
-                               required>
+                        <div class="password-wrap">
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required>
+                            <button type="button" class="toggle-pass" aria-label="Show password"
+                                    onclick="var f = document.getElementById('password'); var show = f.type === 'password'; f.type = show ? 'text' : 'password'; this.firstElementChild.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <button type="submit" class="login-btn">

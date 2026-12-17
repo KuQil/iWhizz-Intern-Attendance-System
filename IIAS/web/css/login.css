@@ -1,110 +1,157 @@
-/* css/style.css */
+/* css/login.css  -  sign-in screen */
+:root {
+  --brand: #4a148c;
+  --primary: #3ba1e7;
+  --primary-600: #258cd1;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
 body {
-    background-color: #eef2f3; /* Matching the clean off-white background */
-    font-family: 'Segoe UI', Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(59, 161, 231, .28), transparent 45%),
+    radial-gradient(circle at 90% 90%, rgba(120, 50, 200, .35), transparent 50%),
+    linear-gradient(160deg, #3a0f70 0%, #4a148c 55%, #5e1fa8 100%);
+  color: #1f2430;
+  -webkit-font-smoothing: antialiased;
 }
 
 .login-container {
-    width: 100%;
-    max-width: 400px;
-    padding: 30px 20px;
-    box-sizing: border-box;
+  width: 100%;
+  max-width: 410px;
 }
 
 .login-box {
-    text-align: center;
-    background: #ffffff; /* White card background to stand out */
-    padding: 40px 30px;
-    border-radius: 20px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Soft professional drop shadow */
+  text-align: center;
+  background: #ffffff;
+  padding: 40px 30px 34px;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(20, 5, 50, .4);
 }
 
 /* Brand styling matching Figure 4.1 */
 .brand-logo {
-    font-size: 52px;
-    font-weight: 800;
-    color: #4a148c; /* Strong deep brand purple */
-    margin: 0;
-    letter-spacing: -1px;
+  font-size: 50px;
+  font-weight: 800;
+  color: var(--brand);
+  margin: 0;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
 }
 
 .brand-logo span {
-    font-style: italic;
-    font-weight: 300;
+  font-style: italic;
+  font-weight: 300;
 }
 
 .brand-sub {
-    font-size: 16px;
-    font-weight: 600;
-    color: #757575;
-    margin: 5px 0 35px 0;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7a7f8c;
+  margin: 6px 0 30px 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
 }
 
 /* Form block controls */
 .form-group {
-    text-align: left;
-    margin-bottom: 22px;
-    width: 100%;
+  text-align: left;
+  margin-bottom: 18px;
+  width: 100%;
 }
 
 .form-group label {
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
-    color: #333333;
-    margin-bottom: 8px;
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4b5563;
+  margin-bottom: 7px;
 }
 
 .form-group input {
-    width: 100%;
-    padding: 14px 16px;
-    font-size: 15px;
-    border: 1px solid #e0e0e0; /* Subtle boundary border */
-    border-radius: 12px;
-    background-color: #f5f5f5; /* Matching grey text box track */
-    color: #333333;
-    box-sizing: border-box;
-    transition: all 0.2s ease;
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 16px;
+  font: inherit;
+  font-size: 16px; /* stops iOS from zooming into the field */
+  border: 1px solid #dfe3ea;
+  border-radius: 14px;
+  background-color: #f6f7fa;
+  color: #1f2430;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
 
 .form-group input:focus {
-    outline: none;
-    border-color: #3ba1e7;
-    background-color: #ffffff;
+  outline: none;
+  border-color: var(--primary);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(59, 161, 231, .18);
 }
 
-/* Perfectly Centered Light Blue Action Button */
+/* password field with a show / hide button */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 52px; }
+
+.toggle-pass {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #7a7f8c;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.toggle-pass:hover { color: var(--brand); background: #f0eef5; }
+
+/* Action Button */
 .login-btn {
-    display: block; /* Required for auto-margin positioning */
-    width: 60%;
-    margin: 30px auto 0 auto; /* Centers the button perfectly within the form */
-    padding: 14px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #ffffff;
-    background-color: #3ba1e7; /* Sky blue action block */
-    border: none;
-    border-radius: 25px; /* Pill shape finish */
-    cursor: pointer;
-    box-shadow: 0 4px 6px rgba(59, 161, 231, 0.2);
-    transition: background 0.2s ease;
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 26px auto 0 auto;
+  padding: 14px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: var(--primary);
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(59, 161, 231, .35);
+  transition: background .15s ease, transform .1s ease;
 }
 
-.login-btn:hover {
-    background-color: #258cd1;
-}
+.login-btn:hover { background-color: var(--primary-600); }
+.login-btn:active { transform: translateY(1px); }
 
 .error {
-    color: #d32f2f;
-    font-weight: 600;
-    margin-top: 20px;
-    font-size: 14px;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: #fdecec;
+  border: 1px solid #f6cccc;
+  border-radius: 12px;
+  color: #a52a2a;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+@media (max-width: 420px) {
+  body { padding: 14px; align-items: flex-start; padding-top: 8vh; }
+  .login-box { padding: 32px 22px 28px; border-radius: 20px; }
+  .brand-logo { font-size: 44px; }
 }

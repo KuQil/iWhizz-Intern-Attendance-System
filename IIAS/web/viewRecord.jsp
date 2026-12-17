@@ -8,69 +8,68 @@
 <html>
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Attendance Records</title>
+        <link rel="stylesheet" href="css/intern.css">
         <link rel="stylesheet" href="css/viewRecord.css">
-        <style>
-            .selfie-thumb {
-                width: 50px;
-                height: 50px;
-                object-fit: cover;
-                border-radius: 4px;
-                border: 1px solid #ddd;
-                cursor: pointer;
-                transition: transform 0.2s;
-            }
-            .selfie-thumb:hover {
-                transform: scale(1.1);
-            }
-            .no-img {
-                color: #bbb;
-                font-size: 12px;
-                font-style: italic;
-            }
-            /* Styling for the new editable input element */
-            .editable-comment {
-                width: 100%;
-                padding: 6px 10px;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                box-sizing: border-box;
-                font-family: inherit;
-                font-size: 14px;
-            }
-            .editable-comment:focus {
-                border-color: #4CAF50;
-                outline: none;
-                background-color: #f9fff9;
-            }
-            .save-btn {
-                background-color: #4CAF50;
-                color: white;
-                border: none;
-                padding: 10px 20px;
-                border-radius: 4px;
-                cursor: pointer;
-                font-weight: bold;
-                float: right;
-                margin-top: 15px;
-            }
-            .save-btn:hover {
-                background-color: #45a049;
-            }
-        </style>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     </head>
 
     <body>
 
-        <div class="container">
-            <div class="record-card">
-                <h1>Attendance Records</h1>
-                <a class="back-link" href="dashboard.jsp" style="display: inline-block; margin-top: 15px;">← Back To Dashboard</a>
+        <div class="app wide">
+            <header class="app-bar">
+                <a href="dashboard.jsp" class="icon-btn" aria-label="Back to dashboard">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div class="title">
+                    <h1>Attendance Records</h1>
+                    <p class="sub">Your clock-in history and comments</p>
+                </div>
+            </header>
+
+            <main class="app-body">
+
+                <!-- Filters -->
+                <div class="filter-bar">
+                    <div class="filter-field">
+                        <label for="monthFilter">Month</label>
+                        <select id="monthFilter">
+                            <option value="">All Months</option>
+                            <option value="01">January</option>
+                            <option value="02">February</option>
+                            <option value="03">March</option>
+                            <option value="04">April</option>
+                            <option value="05">May</option>
+                            <option value="06">June</option>
+                            <option value="07">July</option>
+                            <option value="08">August</option>
+                            <option value="09">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="statusFilter">Status</label>
+                        <select id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="present">Present</option>
+                            <option value="late">Late</option>
+                            <option value="absent">Absent</option>
+                            <option value="out station">Out Station</option>
+                            <option value="personal">Personal Leave</option>
+                            <option value="medical">Medical Leave</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-ghost" id="resetFilters"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <span class="result-count" id="resultCount"></span>
+                </div>
 
                 <!-- Wrapped in a form to allow submitting comments to your server -->
                 <form action="UpdateAttendanceCommentServlet" method="post">
                     <div class="table-wrapper">
-                        <table id="attendanceTable">
+                        <table class="data-table" id="attendanceTable">
                             <thead>
                                 <tr>
                                     <th>Date</th>
@@ -97,29 +96,29 @@
                                             String commentIn = (attendance.getComment() != null) ? attendance.getComment() : "";
                                 %>
                                 <tr data-month="<%= monthValue%>">
-                                    <td><%= dateStr%></td>
-                                    <td><%= (attendance.getClockIn() != null) ? attendance.getClockIn() : "-"%></td>
-                                    <td>
+                                    <td data-label="Date" style="white-space: nowrap;"><strong><%= dateStr%></strong></td>
+                                    <td data-label="Clock In"><%= (attendance.getClockIn() != null) ? attendance.getClockIn() : "-"%></td>
+                                    <td data-label="Selfie In">
                                         <% if (imgIn != null && !imgIn.trim().isEmpty()) {%>
                                         <img src="<%= imgIn%>" alt="Selfie In" class="selfie-thumb" onclick="window.open(this.src)">
                                         <% } else { %>
                                         <span class="no-img">No Image</span>
                                         <% }%>
                                     </td>
-                                    <td><%= (attendance.getClockOut() != null) ? attendance.getClockOut() : "-"%></td>
-                                    <td>
+                                    <td data-label="Clock Out"><%= (attendance.getClockOut() != null) ? attendance.getClockOut() : "-"%></td>
+                                    <td data-label="Selfie Out">
                                         <% if (imgOut != null && !imgOut.trim().isEmpty()) {%>
                                         <img src="<%= imgOut%>" alt="Selfie Out" class="selfie-thumb" onclick="window.open(this.src)">
                                         <% } else { %>
                                         <span class="no-img">No Image</span>
                                         <% }%>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="status-badge <%= status%>">
                                             <%= status%>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Comment" class="comment-cell">
                                         <!-- Hidden input tracks the row target while the text box lets users edit -->
                                         <input type="hidden" name="attendanceId" value="<%= attendance.getAttendanceId() %>">
                                         <input type="text" name="comment_<%= attendance.getAttendanceId() %>" value="<%= commentIn %>" class="editable-comment" placeholder="Add a comment...">
@@ -131,21 +130,24 @@
                                 %>
                                 <tr>
                                     <!-- Updated column span from 6 to 7 to match layout -->
-                                    <td colspan="7" style="color: #999999; padding: 30px; text-align: center;">No attendance records found.</td>
+                                    <td colspan="7" class="no-data">No attendance records found.</td>
                                 </tr>
                                 <%  }%>
+                                <tr id="noResultsRow" style="display: none;">
+                                    <td colspan="7" class="no-data">No matching records found.</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
 
                     <% if (attendanceList != null && !attendanceList.isEmpty()) { %>
-                        <button type="submit" class="save-btn">Save Comments</button>
+                    <div class="save-bar">
+                        <button type="submit" class="save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Comments</button>
+                    </div>
                     <% } %>
                 </form>
 
-                <div style="clear: both;"></div>
-
-            </div> 
+            </main> 
         </div>
 
         <script>
@@ -167,6 +169,43 @@
                     });
                 });
             }
+        </script>
+
+        <script>
+            // Month + status filters together, plus the "Showing X of Y" counter.
+            // Runs after the month handler above, so it has the final say on which rows show.
+            (function () {
+                var month = document.getElementById("monthFilter");
+                var status = document.getElementById("statusFilter");
+
+                function apply() {
+                    var rows = document.querySelectorAll("#attendanceTable tbody tr[data-month]");
+                    var visible = 0;
+
+                    rows.forEach(function (row) {
+                        var badge = row.querySelector(".status-badge");
+                        var rowStatus = badge ? badge.textContent.trim().toLowerCase() : "";
+                        var show = (month.value === "" || row.dataset.month === month.value)
+                                && (status.value === "" || rowStatus === status.value);
+                        row.style.display = show ? "" : "none";
+                        if (show) visible++;
+                    });
+
+                    var none = document.getElementById("noResultsRow");
+                    if (none) none.style.display = (visible === 0 && rows.length > 0) ? "" : "none";
+                    var out = document.getElementById("resultCount");
+                    if (out) out.textContent = rows.length ? "Showing " + visible + " of " + rows.length : "";
+                }
+
+                month.addEventListener("change", apply);
+                status.addEventListener("change", apply);
+                document.getElementById("resetFilters").addEventListener("click", function () {
+                    month.value = "";
+                    status.value = "";
+                    apply();
+                });
+                apply();
+            })();
         </script>
 
     </body>

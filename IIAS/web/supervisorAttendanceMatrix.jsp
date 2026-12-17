@@ -31,25 +31,6 @@
     <meta charset="UTF-8">
     <title>Supervisor - Attendance Graphic Matrix</title>
     <%@ include file="snippets/supervisor-head.jspf" %>
-    <style>
-        .matrix-table-wrapper { overflow-x: auto; margin-top: 20px; }
-        .matrix-table { border-collapse: collapse; width: 100%; font-size: 12px; }
-        .matrix-table th, .matrix-table td { border: 1px solid #dee2e6; text-align: center; padding: 6px; }
-        .matrix-table th { background-color: #f8f9fa; position: sticky; top: 0; z-index: 2; }
-        .matrix-table th.name-col { position: left; left: 0; background-color: #f8f9fa; z-index: 3; text-align: left; min-width: 150px; }
-        .matrix-table td.name-col { position: left; left: 0; background-color: #ffffff; z-index: 1; text-align: left; font-weight: bold; }
-        
-        /* Status Colors */
-        .status-present { background-color: #d4edda; color: #155724; } /* Green: Present / Outstation with clock-in */
-        .status-late { background-color: #fff3cd; color: #856404; }    /* Yellow: Late */
-        .status-absent { background-color: #f8d7da; color: #721c24; }  /* Red: Absent / Outstation without clock-in */
-        .status-medical { background-color: #cce5ff; color: #004085; }   /* Blue: Medical Leave */
-        .status-personal { background-color: #e2e3e5; color: #383d41; }/* Grey: Personal Leave */
-        .status-empty { background-color: #ffffff; color: #ccc; }       /* No record / Future date */
-
-        .legend-box { display: inline-block; width: 15px; height: 15px; margin-right: 5px; vertical-align: middle; border-radius: 3px; }
-        .legend-container { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; font-size: 13px; align-items: center; }
-    </style>
 </head>
 <body>
     <%@ include file="includes/sidebar.jspf" %>
@@ -58,14 +39,15 @@
         <div class="container">
             <div class="header">
                 <h2><i class="fa-solid fa-table-cells"></i> Attendance Graphic Matrix</h2>
+                <a href="SupervisorReportServlet" class="btn btn-outline"><i class="fa-solid fa-list"></i> Summary Table View</a>
             </div>
 
             <!-- Month & Year Filter Form -->
             <form method="GET" action="SupervisorReportServlet" class="filter-card">
                 <input type="hidden" name="action" value="matrix">
                 <div class="filter-group">
-                    <label for="year">Year:</label>
-                    <select id="year" name="year" class="filter-input">
+                    <label for="year"><i class="fa-regular fa-calendar"></i> Year</label>
+                    <select id="year" name="year" class="filter-select">
                         <% for (int y = 25; y <= 30; y++) { 
                             int fullYear = 2000 + y; %>
                             <option value="<%= fullYear %>" <%= (fullYear == year) ? "selected" : "" %>><%= fullYear %></option>
@@ -73,8 +55,8 @@
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label for="month">Month:</label>
-                    <select id="month" name="month" class="filter-input">
+                    <label for="month"><i class="fa-regular fa-calendar-days"></i> Month</label>
+                    <select id="month" name="month" class="filter-select">
                         <% String[] months = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
                            for (int m = 1; m <= 12; m++) { %>
                             <option value="<%= m %>" <%= (m == month) ? "selected" : "" %>><%= months[m-1] %></option>
@@ -82,21 +64,25 @@
                     </select>
                 </div>
                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Apply Filter</button>
-                <a href="SupervisorReportServlet" class="btn btn-outline"><i class="fa-solid fa-list"></i> Summary Table View</a>
+                <div class="filter-group grow">
+                    <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name</label>
+                    <input type="text" id="searchName" class="filter-input" placeholder="Search by name..." oninput="filterMatrix()">
+                </div>
             </form>
 
             <!-- Color Legend -->
             <div class="legend-container">
-                <span><span class="legend-box status-present"></span> Present / Outstation</span>
-                <span><span class="legend-box status-late"></span> Late</span>
-                <span><span class="legend-box status-absent"></span> Absent / Unclocked Outstation</span>
-                <span><span class="legend-box status-medical"></span> Medical Leave</span>
-                <span><span class="legend-box status-personal"></span> Personal Leave</span>
+                <span><span class="legend-box status-present"></span> Present / Outstation (P)</span>
+                <span><span class="legend-box status-late"></span> Late (L)</span>
+                <span><span class="legend-box status-absent"></span> Absent / Unclocked Outstation (A)</span>
+                <span><span class="legend-box status-medical"></span> Medical Leave (ML)</span>
+                <span><span class="legend-box status-personal"></span> Personal Leave (PL)</span>
+                <span><span class="legend-box status-empty is-off"></span> Friday / no record</span>
             </div>
 
             <!-- Matrix Table -->
             <div class="matrix-table-wrapper">
-                <table class="matrix-table">
+                <table class="matrix-table" id="matrixTable">
                     <thead>
                         <tr>
                             <th class="name-col">Intern Name</th>
@@ -111,7 +97,7 @@
                                 // Fetch month history map for this intern: Key = Day of month, Value = Status string
                                 Map<Integer, String> dailyStatus = attendanceDAO.getMonthlyAttendanceMap(intern.getUserId(), year, month);
                         %>
-                        <tr>
+                        <tr class="matrix-row">
                             <td class="name-col"><%= intern.getFullName() %></td>
                             <% for (int day = 1; day <= daysInMonth; day++) {
                                 String status = dailyStatus.getOrDefault(day, "");
@@ -151,5 +137,41 @@
             </div>
         </div>
     </div>
+
+    <script>
+        // Shade Fridays (the weekly off day) in the header and in empty cells
+        (function () {
+            var year = parseInt(document.getElementById("year").value, 10);
+            var month = parseInt(document.getElementById("month").value, 10);
+            var table = document.getElementById("matrixTable");
+            if (!table) return;
+
+            var headCells = table.querySelectorAll("thead th");
+            var fridayCols = [];
+            for (var i = 1; i < headCells.length; i++) {
+                var day = parseInt(headCells[i].textContent.trim(), 10);
+                if (new Date(year, month - 1, day).getDay() === 5) {
+                    fridayCols.push(i);
+                    headCells[i].classList.add("is-off");
+                }
+            }
+
+            table.querySelectorAll("tbody tr.matrix-row").forEach(function (row) {
+                fridayCols.forEach(function (col) {
+                    var cell = row.cells[col];
+                    if (cell && cell.classList.contains("status-empty")) cell.classList.add("is-off");
+                });
+            });
+        })();
+
+        // Quick name search (does not reload the page)
+        function filterMatrix() {
+            var q = document.getElementById("searchName").value.toLowerCase().trim();
+            document.querySelectorAll("#matrixTable tbody tr.matrix-row").forEach(function (row) {
+                var name = row.cells[0].textContent.toLowerCase();
+                row.style.display = name.indexOf(q) !== -1 ? "" : "none";
+            });
+        }
+    </script>
 </body>
 </html>

@@ -32,6 +32,7 @@
             <div class="container">
                 <div class="header">
                     <h2><i class="fa-solid fa-users"></i> Manage Intern Accounts</h2>
+                    <a href="addUser.jsp" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Add Intern</a>
                 </div>
 
                 <!-- Success/Error Messages -->
@@ -55,12 +56,13 @@
 
                 <!-- Filter Card -->
                 <div class="filter-card">
-                    <div class="filter-group">
-                        <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name:</label>
+                    <div class="filter-group grow">
+                        <label for="searchName"><i class="fa-solid fa-magnifying-glass"></i> Intern Name</label>
                         <input type="text" id="searchName" class="filter-input" placeholder="Search by name or username..." onkeyup="filterTable()">
                     </div>
 
-                    <button class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <button type="button" class="btn btn-outline" onclick="resetFilters()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    <span class="result-count" id="resultCount"></span>
                 </div>
 
                 <!-- Interns Table -->
@@ -83,9 +85,9 @@
                             <tr class="intern-row">
                                 <td class="intern-name"><strong><%= intern.getFullName()%></strong></td>
                                 <td><%= intern.getUsername()%></td>
-                                <td>
+                                <td style="white-space: nowrap;">
                                     <%= intern.getInternshipStart()%> <br>
-                                    <small style="color: #6c757d;">to <%= intern.getInternshipEnd()%></small>
+                                    <small>to <%= intern.getInternshipEnd()%></small>
                                 </td>
                                 <td><%= intern.getPersonalLeaveRemaining()%> days</td>
                                 <td>
@@ -115,7 +117,7 @@
                             <%  }
                             } else { %>
                             <tr>
-                                <td colspan="7" style="text-align: center; color: #6c757d; padding: 20px;">
+                                <td colspan="6" style="text-align: center; color: #6c757d; padding: 20px;">
                                     No active interns found.
                                 </td>
                             </tr>
@@ -123,7 +125,7 @@
 
                             <!-- Hidden row displayed when filters match no results -->
                             <tr id="noResultsRow" style="display: none;">
-                                <td colspan="7" style="text-align: center; color: #6c757d; padding: 20px;">
+                                <td colspan="6" style="text-align: center; color: #6c757d; padding: 20px;">
                                     No matching interns found.
                                 </td>
                             </tr>
@@ -167,6 +169,22 @@
                 document.getElementById("searchName").value = "";
                 filterTable();
             }
+        </script>
+
+        <script>
+            // Show "Showing X of Y" next to the filters (runs after every filter change)
+            (function () {
+                var baseFilter = filterTable;
+                filterTable = function () {
+                    baseFilter();
+                    var rows = document.querySelectorAll("#internsTable tbody .intern-row");
+                    var visible = 0;
+                    rows.forEach(function (r) { if (r.style.display !== "none") visible++; });
+                    var out = document.getElementById("resultCount");
+                    if (out) out.textContent = rows.length ? "Showing " + visible + " of " + rows.length : "";
+                };
+                filterTable();
+            })();
         </script>
     </body>
 </html>
